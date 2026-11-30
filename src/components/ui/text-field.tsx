@@ -59,7 +59,7 @@ export function TextField({ ref, label, error, hint, style, onFocus, onBlur, ...
 }
 
 const styles = StyleSheet.create({
-  label: { color: '#6E6E73', fontSize: 13, lineHeight: 17, fontWeight: '600' },
+  label: { color: '#6B6B6B', fontSize: 13, lineHeight: 17, fontWeight: '600' },
   wrapper: {
     gap: Spacing.one + Spacing.half,
   },

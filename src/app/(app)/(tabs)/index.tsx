@@ -57,10 +57,10 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   scroll: { flexGrow: 1, paddingHorizontal: Spacing.three, paddingBottom: TAB_BAR_SPACE },
-  content: { width: '100%', maxWidth: 460, alignSelf: 'center', gap: 48 },
+  content: { width: '100%', maxWidth: 460, alignSelf: 'center', gap: 40 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: Colors.light.primary, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { color: Colors.light.onPrimary, fontSize: 20, lineHeight: 26, fontWeight: '500' },
+  avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#000000', alignItems: 'center', justifyContent: 'center' },
+  avatarText: { color: '#FFFFFF', fontSize: 20, lineHeight: 26, fontWeight: '500' },
   owner: { flex: 1, justifyContent: 'center' },
   ownerName: { fontSize: 24, lineHeight: 29, fontWeight: '400' },
   ownerEmail: { color: Colors.light.textSecondary, fontSize: 11, lineHeight: 14, fontWeight: '400' },

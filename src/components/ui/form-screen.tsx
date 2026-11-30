@@ -104,7 +104,7 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three },
   title: { flex: 1 },
   stepRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 40 },
-  stepTrack: { flex: 1, height: 5, borderRadius: 3, overflow: 'hidden', backgroundColor: '#E0E1E5' },
+  stepTrack: { flex: 1, height: 5, borderRadius: 3, overflow: 'hidden', backgroundColor: '#EBDDD0' },
   stepFill: { height: 5, borderRadius: 3 },
   heading: {
     gap: Spacing.two,

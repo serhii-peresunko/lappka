@@ -1,10 +1,11 @@
+import { Caveat_700Bold } from '@expo-google-fonts/caveat';
 import {
-  GoogleSansFlex_400Regular,
-  GoogleSansFlex_500Medium,
-  GoogleSansFlex_600SemiBold,
-  GoogleSansFlex_700Bold,
+  Onest_400Regular,
+  Onest_500Medium,
+  Onest_600SemiBold,
+  Onest_700Bold,
   useFonts,
-} from '@expo-google-fonts/google-sans-flex';
+} from '@expo-google-fonts/onest';
 import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 
 import { SessionGate } from '@/components/session-gate';
@@ -55,10 +56,11 @@ function RootNavigator() {
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
-    GoogleSansFlex_400Regular,
-    GoogleSansFlex_500Medium,
-    GoogleSansFlex_600SemiBold,
-    GoogleSansFlex_700Bold,
+    Onest_400Regular,
+    Onest_500Medium,
+    Onest_600SemiBold,
+    Onest_700Bold,
+    Caveat_700Bold,
   });
   // Wait for the font so the first frame is not drawn in the system font.
   if (!fontsLoaded) return null;

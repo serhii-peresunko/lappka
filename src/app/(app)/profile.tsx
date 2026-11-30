@@ -2,7 +2,6 @@ import { useRouter } from 'expo-router';
 import { Alert, Image, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ProgressRing } from '@/components/progress-ring';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Button } from '@/components/ui/button';
@@ -12,17 +11,15 @@ import { ListRow } from '@/components/ui/list-row';
 import { SymbolIcon } from '@/components/ui/symbol-icon';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { breedName } from '@/data/breeds';
-import { useAchievements } from '@/hooks/use-achievements';
 import { useI18n, type Lang } from '@/i18n';
 import { ageText } from '@/lib/dates';
 import { useSession } from '@/providers/session';
 
-/** The profile screen: the owner, the achievements, the pet, and the settings. */
+/** The profile screen: the owner, the pet, and the settings. */
 export default function ProfileScreen() {
   const router = useRouter();
   const { session, signOut } = useSession();
   const { t, lang, setLang } = useI18n();
-  const { list, unlockedCount } = useAchievements();
   const pet = session?.pet;
 
   return (
@@ -41,15 +38,6 @@ export default function ProfileScreen() {
                   <ThemedText style={styles.avatarText}>{(session?.ownerName ?? '').trim().charAt(0).toUpperCase()}</ThemedText>
                 </View>
               }
-            />
-          </View>
-
-          <View style={styles.card}>
-            <ListRow
-              title={t('petId.achievements')}
-              subtitle={t('achievements.progress', { n: unlockedCount, total: list.length })}
-              leading={<ProgressRing size={40} value={unlockedCount / Math.max(1, list.length)} label={String(unlockedCount)} />}
-              onPress={() => router.push('/achievements')}
             />
           </View>
 
@@ -113,7 +101,7 @@ const styles = StyleSheet.create({
   card: { borderRadius: Radius.card, backgroundColor: Colors.light.surface },
   section: { gap: 8, paddingTop: 4 },
   sectionLabel: { color: Colors.light.textSecondary, fontSize: 13, lineHeight: 17, fontWeight: '500', paddingLeft: 4 },
-  avatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: Colors.light.hero, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { fontSize: 17, lineHeight: 22, fontWeight: '600' },
+  avatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#000000', alignItems: 'center', justifyContent: 'center' },
+  avatarText: { color: '#FFFFFF', fontSize: 17, lineHeight: 22, fontWeight: '600' },
   photo: { width: 44, height: 44, borderRadius: 12, overflow: 'hidden', backgroundColor: Colors.light.hero, alignItems: 'center', justifyContent: 'center' },
 });

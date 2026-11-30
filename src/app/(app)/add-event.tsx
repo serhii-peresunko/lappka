@@ -17,9 +17,11 @@ import {
   todayIso,
   toIso,
 } from '@/lib/dates';
-import { EVENT_KIND_ORDER, KIND_COLORS, KIND_ICONS, KIND_SOFT, kindKey } from '@/lib/event-kinds';
+import { EVENT_KIND_ORDER, KIND_CARD, KIND_ICONS, kindKey } from '@/lib/event-kinds';
 import { useI18n } from '@/i18n';
 import { useSession, type EventKind, type Repeat } from '@/providers/session';
+
+const INK = '#000000';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const timeToDate = (hhmm: string) => {
@@ -117,7 +119,7 @@ export default function AddEventScreen() {
   return (
     <FormScreen title={t(editing ? 'event.editTitle' : 'event.title')} onClose={() => router.back()} sheet>
       <View style={styles.stack}>
-        {/* The kind as pills with a pastel icon; the chosen one is black. */}
+        {/* The kind as pills in the colour of its cards, icon in a white circle; the chosen one is black. */}
         <View style={styles.group}>
           <ThemedText type="small" themeColor="textSecondary">
             {t('event.what', { name: session?.pet?.name ?? '' })}
@@ -131,11 +133,11 @@ export default function AddEventScreen() {
                   accessibilityRole="radio"
                   accessibilityState={{ checked: selected }}
                   onPress={() => setKind(value)}
-                  style={({ pressed }) => [styles.kindTile, selected && { backgroundColor: theme.primary }, pressed && { opacity: 0.75 }]}>
-                  <View style={[styles.kindIcon, { backgroundColor: KIND_SOFT[value] }]}>
-                    <SymbolIcon {...KIND_ICONS[value]} color={KIND_COLORS[value]} size={13} />
+                  style={({ pressed }) => [styles.kindTile, { backgroundColor: selected ? INK : KIND_CARD[value] }, pressed && { opacity: 0.75 }]}>
+                  <View style={styles.kindIcon}>
+                    <SymbolIcon {...KIND_ICONS[value]} color={theme.text} size={16} />
                   </View>
-                  <ThemedText style={[styles.kindText, selected && { color: theme.onPrimary }]}>{t(kindKey(value))}</ThemedText>
+                  <ThemedText style={[styles.kindText, selected && { color: '#FFFFFF' }]}>{t(kindKey(value))}</ThemedText>
                 </Pressable>
               );
             })}
@@ -154,7 +156,7 @@ export default function AddEventScreen() {
             }}
             style={styles.row}>
             <View style={styles.rowIcon}>
-              <SymbolIcon ios="calendar" material="calendar_month" color={theme.primary} size={18} />
+              <SymbolIcon ios="calendar" material="calendar_month" color={theme.text} size={18} />
             </View>
             <ThemedText style={styles.rowLabel}>{t('event.date')}</ThemedText>
             <View style={[styles.value, pickingDate && styles.valueOpen]}>
@@ -173,7 +175,7 @@ export default function AddEventScreen() {
             }}
             style={styles.row}>
             <View style={styles.rowIcon}>
-              <SymbolIcon ios="clock" material="schedule" color={theme.primary} size={18} />
+              <SymbolIcon ios="clock" material="schedule" color={theme.text} size={18} />
             </View>
             <ThemedText style={styles.rowLabel} numberOfLines={1}>
               {t('event.time')}
@@ -199,7 +201,7 @@ export default function AddEventScreen() {
             <DateTimePicker
               mode="date"
               locale={locale}
-              accentColor={theme.primary}
+              accentColor={INK}
               display={Platform.OS === 'ios' ? 'inline' : 'default'}
               value={pickedDate}
               onValueChange={(_, picked) => setDateText(isoToInput(toIso(picked)))}
@@ -210,7 +212,7 @@ export default function AddEventScreen() {
             <DateTimePicker
               mode="time"
               locale={locale}
-              accentColor={theme.primary}
+              accentColor={INK}
               is24Hour
               display={Platform.OS === 'ios' ? 'spinner' : 'default'}
               value={timeToDate(time || '09:00')}
@@ -231,7 +233,7 @@ export default function AddEventScreen() {
             }}
             style={styles.row}>
             <View style={styles.rowIcon}>
-              <SymbolIcon ios="repeat" material="repeat" color={theme.primary} size={18} />
+              <SymbolIcon ios="repeat" material="repeat" color={theme.text} size={18} />
             </View>
             <ThemedText style={styles.rowLabel}>{t('event.repeat')}</ThemedText>
             <View style={[styles.value, pickingRepeat && styles.valueOpen]}>
@@ -254,8 +256,8 @@ export default function AddEventScreen() {
                         // "Custom" stays open for its settings; the ready-made ones close the list.
                         if (item.value !== 'custom') setPickingRepeat(false);
                       }}
-                      style={[styles.chip, { backgroundColor: selected ? theme.primary : theme.raised }]}>
-                      <ThemedText style={[styles.chipText, { color: selected ? theme.onPrimary : theme.text }]}>{item.label}</ThemedText>
+                      style={[styles.chip, { backgroundColor: selected ? INK : theme.raised }]}>
+                      <ThemedText style={[styles.chipText, { color: selected ? '#FFFFFF' : theme.text }]}>{item.label}</ThemedText>
                     </Pressable>
                   );
                 })}
@@ -272,7 +274,7 @@ export default function AddEventScreen() {
                         hitSlop={8}
                         onPress={() => setCustom((c) => ({ ...c, every: Math.max(1, c.every - 1) }))}
                         style={styles.stepBtn}>
-                        <SymbolIcon ios="minus" material="remove" color={theme.primary} size={14} />
+                        <SymbolIcon ios="minus" material="remove" color={theme.text} size={14} />
                       </Pressable>
                       <ThemedText style={styles.stepValue}>{custom.every}</ThemedText>
                       <Pressable
@@ -281,7 +283,7 @@ export default function AddEventScreen() {
                         hitSlop={8}
                         onPress={() => setCustom((c) => ({ ...c, every: Math.min(99, c.every + 1) }))}
                         style={styles.stepBtn}>
-                        <SymbolIcon ios="plus" material="add" color={theme.primary} size={14} />
+                        <SymbolIcon ios="plus" material="add" color={theme.text} size={14} />
                       </Pressable>
                     </View>
                   </View>
@@ -294,8 +296,8 @@ export default function AddEventScreen() {
                           accessibilityRole="radio"
                           accessibilityState={{ checked: selected }}
                           onPress={() => setCustom((c) => ({ ...c, unit }))}
-                          style={[styles.seg, selected && { backgroundColor: theme.primary }]}>
-                          <ThemedText style={[styles.chipText, { color: selected ? theme.onPrimary : theme.text }]}>
+                          style={[styles.seg, selected && { backgroundColor: INK }]}>
+                          <ThemedText style={[styles.chipText, { color: selected ? '#FFFFFF' : theme.text }]}>
                             {t(`repeat.${unit}` as const)}
                           </ThemedText>
                         </Pressable>
@@ -322,7 +324,7 @@ export default function AddEventScreen() {
 
       {/* Inline, not pinned: in a sheet the keyboard would cover a pinned footer. */}
       <View style={styles.actions}>
-        <Button title={t(editing ? 'event.saveChanges' : 'event.save')} loading={pending} onPress={save} />
+        <Button variant="black" title={t(editing ? 'event.saveChanges' : 'event.save')} loading={pending} onPress={save} />
         {editing ? (
           <Pressable accessibilityRole="button" disabled={pending} onPress={askDelete} style={({ pressed }) => [styles.deleteBtn, pressed && { opacity: 0.7 }]}>
             <SymbolIcon ios="trash" material="delete" color={theme.danger} size={18} />
@@ -341,18 +343,18 @@ const styles = StyleSheet.create({
   group: { gap: 6 },
   labelRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   kinds: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  kindTile: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 40, paddingLeft: 7, paddingRight: 14, borderRadius: Radius.pill, backgroundColor: Colors.light.surface },
-  kindIcon: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
-  kindText: { fontSize: 13, lineHeight: 17, fontWeight: '500' },
+  kindTile: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 48, paddingLeft: 6, paddingRight: 16, borderRadius: Radius.pill },
+  kindIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF' },
+  kindText: { fontSize: 14, lineHeight: 18, fontWeight: '600' },
   // The picker opens inside the card, under the rows.
-  card: { backgroundColor: Colors.light.surface, borderRadius: Radius.card, paddingHorizontal: 14, paddingVertical: 2 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56 },
-  rowIcon: { width: 32, height: 32, borderRadius: 10, backgroundColor: Colors.light.raised, alignItems: 'center', justifyContent: 'center' },
+  card: { backgroundColor: '#FFFFFF', borderRadius: 12, paddingHorizontal: 16, paddingVertical: 4 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 64 },
+  rowIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: Colors.light.raised, alignItems: 'center', justifyContent: 'center' },
   rowLabel: { flex: 1, fontSize: 15, lineHeight: 20, fontWeight: '500' },
-  value: { paddingHorizontal: 10, height: 32, justifyContent: 'center', borderRadius: 10, backgroundColor: Colors.light.surface },
+  value: { paddingHorizontal: 14, height: 36, justifyContent: 'center', borderRadius: Radius.pill, backgroundColor: Colors.light.surface },
   valueOpen: { backgroundColor: Colors.light.raised },
   valueText: { fontSize: 14, lineHeight: 18, fontWeight: '600' },
-  divider: { height: 1, marginLeft: 44, backgroundColor: Colors.light.border },
+  divider: { height: 1, marginLeft: 52, backgroundColor: 'rgba(0,0,0,0.06)' },
   clear: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   repeatBox: { gap: 8, paddingTop: 2, paddingBottom: 12 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
@@ -366,7 +368,7 @@ const styles = StyleSheet.create({
   stepValue: { minWidth: 36, textAlign: 'center', fontSize: 17, lineHeight: 22, fontWeight: '700' },
   segTrack: { flexDirection: 'row', padding: 3, borderRadius: Radius.control, backgroundColor: Colors.light.raised, gap: 3 },
   seg: { flex: 1, height: 30, borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
-  multiline: { minHeight: 64, paddingTop: 12, textAlignVertical: 'top' },
+  multiline: { backgroundColor: '#FFFFFF', borderRadius: 12, minHeight: 80, paddingTop: 12, textAlignVertical: 'top' },
   deleteBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, height: 54, borderRadius: 999, backgroundColor: Colors.light.surface },
   deleteText: { color: Colors.light.danger, fontSize: 16, lineHeight: 20, fontWeight: '500' },
 });

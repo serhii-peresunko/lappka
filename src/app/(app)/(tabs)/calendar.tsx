@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EventTimeline, groupByDay } from '@/components/event-timeline';
+import { NothingPlanned } from '@/components/nothing-planned';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { MonthCalendar } from '@/components/ui/month-calendar';
@@ -12,7 +13,7 @@ import { SymbolIcon } from '@/components/ui/symbol-icon';
 import { Colors, Radius, Spacing, TAB_BAR_SPACE } from '@/constants/theme';
 import { useI18n } from '@/i18n';
 import { todayIso } from '@/lib/dates';
-import { KIND_ICONS, kindKey } from '@/lib/event-kinds';
+import { KIND_CARD, KIND_ICONS, kindKey } from '@/lib/event-kinds';
 import { expandEvents } from '@/lib/repeat';
 import { useSession, type EventKind } from '@/providers/session';
 
@@ -82,8 +83,14 @@ export default function CalendarScreen() {
                     accessibilityLabel={item.label}
                     accessibilityState={{ selected: active }}
                     onPress={() => setFilter(item.value)}
-                    style={({ pressed }) => [styles.filterCard, active && styles.filterCardActive, pressed && { opacity: 0.7 }]}>
-                    <SymbolIcon {...item.icon} color={active ? Colors.light.onPrimary : Colors.light.text} size={18} />
+                    style={({ pressed }) => [
+                      styles.filterCard,
+                      // Each kind's filter wears the pale colour of its cards; "All" is white.
+                      { backgroundColor: item.value === 'all' ? '#FFFFFF' : KIND_CARD[item.value] },
+                      active && styles.filterCardActive,
+                      pressed && { opacity: 0.7 },
+                    ]}>
+                    <SymbolIcon {...item.icon} color={active ? '#FFFFFF' : Colors.light.text} size={20} />
                   </Pressable>
                 );
               })}
@@ -91,17 +98,10 @@ export default function CalendarScreen() {
 
             <View style={styles.events}>
               <View style={styles.dayHeader}>
-                <View style={styles.flex}>
-                  <ThemedText style={styles.dayTitle}>{dayTitle}</ThemedText>
-                  {dayEvents.length === 0 ? (
-                    <ThemedText type="small" themeColor="textSecondary">
-                      {t(filter === 'all' ? 'calendar.empty' : 'calendar.filterEmpty')}
-                    </ThemedText>
-                  ) : null}
-                </View>
+                <ThemedText style={[styles.dayTitle, styles.flex]}>{dayTitle}</ThemedText>
                 <IconButton label={t('tab.add')} icon={{ ios: 'plus', material: 'add' }} tone="accent" onPress={() => router.push({ pathname: '/add-event', params: filter === 'all' ? { date: selected } : { date: selected, kind: filter } })} />
               </View>
-              {dayEvents.length > 0 ? <EventTimeline groups={groupByDay(dayEvents)} /> : null}
+              {dayEvents.length > 0 ? <EventTimeline groups={groupByDay(dayEvents)} /> : <NothingPlanned />}
             </View>
           </View>
         </ScrollView>
@@ -115,11 +115,11 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   flex: { flex: 1 },
   scroll: { flexGrow: 1, paddingHorizontal: Spacing.three, paddingTop: Spacing.two, paddingBottom: TAB_BAR_SPACE },
-  content: { width: '100%', maxWidth: 460, alignSelf: 'center', gap: 12 },
-  events: { gap: 10, paddingTop: 4 },
-  filters: { flexDirection: 'row', gap: 6 },
-  filterCard: { flex: 1, height: 40, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.light.surface },
-  filterCardActive: { backgroundColor: Colors.light.primary },
+  content: { width: '100%', maxWidth: 460, alignSelf: 'center', gap: 16 },
+  events: { gap: 12 },
+  filters: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 4 },
+  filterCard: { width: 56, height: 56, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center' },
+  filterCardActive: { backgroundColor: '#000000' },
   dayHeader: { flexDirection: 'row', alignItems: 'center', gap: Spacing.three, paddingLeft: 4 },
-  dayTitle: { fontSize: 18, lineHeight: 24, fontWeight: '600', letterSpacing: -0.2 },
+  dayTitle: { fontSize: 20, lineHeight: 26, fontWeight: '600', letterSpacing: -0.4 },
 });

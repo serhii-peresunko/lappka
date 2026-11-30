@@ -14,7 +14,7 @@ import { useSession } from '@/providers/session';
  * A grey settings icon; a tap opens a small menu: settings, add a co-owner, delete the pet.
  * The menu is a plain modal, so it looks and works the same on iOS and Android.
  */
-export function PetMenuButton() {
+export function PetMenuButton({ onPhoto = false }: { onPhoto?: boolean }) {
   const { t } = useI18n();
   const router = useRouter();
   const { removePet } = useSession();
@@ -71,7 +71,7 @@ export function PetMenuButton() {
             setOpen(true);
           });
         }}
-        style={styles.icon}>
+        style={[styles.icon, onPhoto && styles.iconOnPhoto]}>
         <SymbolIcon ios="ellipsis" material="more_horiz" color={Colors.light.text} size={17} />
       </Pressable>
 
@@ -104,8 +104,9 @@ export function PetMenuButton() {
 }
 
 const styles = StyleSheet.create({
-  // A round white button, readable over any photo.
   icon: { width: 32, height: 32, borderRadius: 16, backgroundColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
+  // A round white button, readable over any photo.
+  iconOnPhoto: { width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.92)' },
   backdrop: { flex: 1, backgroundColor: 'rgba(0,0,0,0.12)' },
   menu: {
     position: 'absolute',

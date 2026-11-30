@@ -11,7 +11,6 @@ import { ListRow } from '@/components/ui/list-row';
 import { SymbolIcon } from '@/components/ui/symbol-icon';
 import { Colors, Radius, Spacing } from '@/constants/theme';
 import { breedName } from '@/data/breeds';
-import { useAchievements } from '@/hooks/use-achievements';
 import { useEventActions } from '@/hooks/use-event-actions';
 import { useTask } from '@/hooks/use-task';
 import { useI18n } from '@/i18n';
@@ -26,7 +25,6 @@ export default function PetScreen() {
   const router = useRouter();
   const { t, lang } = useI18n();
   const { session, events, setPetPhoto } = useSession();
-  const { list, unlockedCount } = useAchievements();
   const openEvent = useEventActions();
   const upload = useTask();
   const pet = session?.pet;
@@ -47,7 +45,7 @@ export default function PetScreen() {
             {pet.photo ? (
               <Image source={{ uri: pet.photo }} style={StyleSheet.absoluteFill} resizeMode="cover" />
             ) : (
-              <SymbolIcon ios={pet.type === 'cat' ? 'cat.fill' : 'dog.fill'} material="pets" color="#FFFFFF" size={96} />
+              <SymbolIcon ios={pet.type === 'cat' ? 'cat.fill' : 'dog.fill'} material="pets" color={Colors.light.text} size={96} />
             )}
             <View style={styles.heroTop}>
               <IconButton label={t('back')} icon={{ ios: 'chevron.left', material: 'chevron_left' }} size={40} onPress={() => router.back()} />
@@ -94,13 +92,6 @@ export default function PetScreen() {
               subtitle={t(pet.chipped ? 'petId.chipped' : 'petId.notChipped')}
               icon={{ ios: 'memorychip', material: 'memory', color: KIND_COLORS.vet, tint: KIND_SOFT.vet }}
             />
-            <View style={styles.divider} />
-            <ListRow
-              title={t('petId.achievements')}
-              subtitle={t('achievements.progress', { n: unlockedCount, total: list.length })}
-              icon={{ ios: 'trophy', material: 'emoji_events', color: KIND_COLORS.grooming, tint: KIND_SOFT.grooming }}
-              onPress={() => router.push('/achievements')}
-            />
             {pet.instagram ? (
               <>
                 <View style={styles.divider} />
@@ -124,9 +115,9 @@ export default function PetScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   scroll: { width: '100%', maxWidth: 460, alignSelf: 'center', gap: 8, paddingHorizontal: Spacing.three, paddingBottom: Spacing.six },
-  hero: { height: 300, borderRadius: 28, overflow: 'hidden', backgroundColor: '#2A2A2A', alignItems: 'center', justifyContent: 'center' },
+  hero: { height: 300, borderRadius: 28, overflow: 'hidden', backgroundColor: Colors.light.hero, alignItems: 'center', justifyContent: 'center' },
   heroTop: { position: 'absolute', top: 14, left: 14, right: 14, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  menu: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
+  menu: { width: 40, height: 40, borderRadius: 20, backgroundColor: Colors.light.surface, alignItems: 'center', justifyContent: 'center' },
   camera: { position: 'absolute', right: 14, bottom: 14 },
   nameCard: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: 18, borderRadius: Radius.card, backgroundColor: Colors.light.hero },
   name: { flexShrink: 1, fontSize: 26, lineHeight: 32, fontWeight: '600' },

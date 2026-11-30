@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { NothingPlanned } from '@/components/nothing-planned';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { SymbolIcon } from '@/components/ui/symbol-icon';
@@ -9,7 +10,7 @@ import { Colors, Spacing } from '@/constants/theme';
 import { useEventActions } from '@/hooks/use-event-actions';
 import { useI18n } from '@/i18n';
 import { todayIso } from '@/lib/dates';
-import { KIND_ICONS, kindKey } from '@/lib/event-kinds';
+import { KIND_CARD, KIND_ICONS, kindKey } from '@/lib/event-kinds';
 import { upcomingEvents } from '@/lib/repeat';
 import { useSession } from '@/providers/session';
 
@@ -35,7 +36,7 @@ export function NextEvents() {
   if (upcoming.length === 0) {
     return (
       <View style={styles.empty}>
-        <ThemedText style={styles.emptyText}>{t('home.nothing')}</ThemedText>
+        <NothingPlanned />
         <Button title={t('home.addEvent')} onPress={() => router.push('/add-event')} />
       </View>
     );
@@ -61,7 +62,12 @@ export function NextEvents() {
             key={event.id}
             accessibilityRole="button"
             onPress={() => openEvent(event)}
-            style={({ pressed }) => [styles.card, pressed && { opacity: 0.7 }]}>
+            style={({ pressed }) => [
+              styles.card,
+              // Every card wears a very pale shade of its kind's colour.
+              { backgroundColor: KIND_CARD[event.kind] },
+              pressed && { opacity: 0.7 },
+            ]}>
             {/* Top: what it is. The owner's note is shown when the event is opened. */}
             <ThemedText style={styles.title} numberOfLines={2}>
               {t(kindKey(event.kind))}
@@ -92,16 +98,15 @@ const styles = StyleSheet.create({
   // The row runs to the screen edges, so the next card peeks in.
   scroll: { marginHorizontal: -Spacing.three, flexGrow: 0 },
   row: { gap: GAP, paddingHorizontal: Spacing.three },
-  card: { width: CARD_WIDTH, height: CARD_HEIGHT, padding: 16, justifyContent: 'space-between', borderRadius: 12, backgroundColor: Colors.light.surface },
+  card: { width: CARD_WIDTH, height: CARD_HEIGHT, padding: 16, justifyContent: 'space-between', borderRadius: 12, backgroundColor: '#FFFFFF' },
   bottom: { flexDirection: 'row', alignItems: 'flex-end', gap: 8 },
   // As tall as the icon circle beside it.
   when: { flex: 1, height: 48, justifyContent: 'center' },
-  kindCircle: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.light.raised },
+  kindCircle: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF' },
   time: { fontSize: 28, lineHeight: 32, fontWeight: '600', letterSpacing: -0.8, fontVariant: ['tabular-nums'] },
   // Words are wider than digits, so "All day" is set smaller, on the same line height.
   allDay: { fontSize: 15, lineHeight: 32, fontWeight: '600' },
   date: { color: Colors.light.textSecondary, fontSize: 12, lineHeight: 15, fontWeight: '500' },
   title: { fontSize: 17, lineHeight: 20, fontWeight: '700', letterSpacing: -0.4 },
   empty: { gap: 12, padding: 16, borderRadius: 12, backgroundColor: Colors.light.surface },
-  emptyText: { color: Colors.light.textSecondary, fontSize: 14, lineHeight: 20, textAlign: 'center' },
 });

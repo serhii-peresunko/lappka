@@ -7,19 +7,21 @@ import { Colors, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useI18n } from '@/i18n';
 import { monthGrid, todayIso } from '@/lib/dates';
+import { KIND_DOT } from '@/lib/event-kinds';
 import type { EventKind } from '@/providers/session';
 
+const MAX_DOTS = 3;
 const WEEKDAY_KEYS = ['cal.wd0', 'cal.wd1', 'cal.wd2', 'cal.wd3', 'cal.wd4', 'cal.wd5', 'cal.wd6'] as const;
 
 type MonthCalendarProps = {
   /** Selected day, YYYY-MM-DD. */
   selected: string;
   onSelect: (iso: string) => void;
-  /** Event kinds per day (YYYY-MM-DD); a day with any is filled yellow. */
+  /** Event kinds per day (YYYY-MM-DD); each gets a dot under the day. */
   dotsByDay: Map<string, EventKind[]>;
 };
 
-/** A month grid with prev / next. Days with events are yellow, today is ringed, the chosen day is black. */
+/** A month grid with prev / next. Dots mark the days with events, today sits on a see-through fill, the chosen day is black. */
 export function MonthCalendar({ selected, onSelect, dotsByDay }: MonthCalendarProps) {
   const theme = useTheme();
   const { t, locale } = useI18n();
@@ -111,8 +113,7 @@ export function MonthCalendar({ selected, onSelect, dotsByDay }: MonthCalendarPr
               accessibilityState={{ selected: isSelected }}
               onPress={() => onSelect(cell.iso)}
               style={({ pressed }) => [styles.cell, pressed && { opacity: 0.6 }]}>
-              <View
-                style={[styles.day, kinds.length > 0 && styles.dayMarked, isToday && styles.todayRing, isSelected && styles.daySelected]}>
+              <View style={[styles.day, isToday && styles.today, isSelected && styles.daySelected]}>
                 <ThemedText
                   type="small"
                   style={{
@@ -121,6 +122,12 @@ export function MonthCalendar({ selected, onSelect, dotsByDay }: MonthCalendarPr
                   }}>
                   {cell.day}
                 </ThemedText>
+              </View>
+              {/* One dot per kind of event on that day, in the kind's colour. */}
+              <View style={styles.dots}>
+                {kinds.slice(0, MAX_DOTS).map((kind) => (
+                  <View key={kind} style={[styles.dot, { backgroundColor: KIND_DOT[kind] }]} />
+                ))}
               </View>
             </Pressable>
           );
@@ -133,21 +140,23 @@ export function MonthCalendar({ selected, onSelect, dotsByDay }: MonthCalendarPr
 
 const styles = StyleSheet.create({
   root: { gap: 14 },
-  card: { gap: Spacing.two, backgroundColor: Colors.light.surface, borderRadius: Radius.card, paddingHorizontal: 8, paddingTop: 14, paddingBottom: 6 },
+  // The grid sits straight on the page: no box around it.
+  card: { gap: Spacing.two, marginHorizontal: -6 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   titleWrap: { flex: 1, flexDirection: 'row', alignItems: 'baseline', gap: 6, paddingLeft: 4 },
-  month: { flexShrink: 1, fontSize: 24, lineHeight: 30, fontWeight: '600', letterSpacing: -0.4 },
+  month: { flexShrink: 1, fontSize: 28, lineHeight: 34, fontWeight: '600', letterSpacing: -0.6 },
   year: { fontSize: 16, color: Colors.light.textSecondary, fontWeight: '500' },
   controls: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  todayBtn: { height: 40, paddingHorizontal: 14, borderRadius: Radius.pill, backgroundColor: Colors.light.primary, alignItems: 'center', justifyContent: 'center' },
+  todayBtn: { height: 40, paddingHorizontal: 14, borderRadius: Radius.pill, backgroundColor: '#000000', alignItems: 'center', justifyContent: 'center' },
   todayText: { color: Colors.light.onPrimary, fontSize: 13 },
   week: { flexDirection: 'row' },
   weekday: { flex: 1, textAlign: 'center', color: Colors.light.textSecondary, fontSize: 11, lineHeight: 16, fontWeight: '500' },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   // Just under a seventh: an exact 100/7 can round up and push Sunday onto the next row.
-  cell: { width: '14.28%', height: 44, alignItems: 'center', justifyContent: 'center' },
+  cell: { width: '14.28%', height: 48, alignItems: 'center', justifyContent: 'center', gap: 3 },
   day: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  dayMarked: { backgroundColor: Colors.light.accent },
-  todayRing: { borderWidth: 1.5, borderColor: Colors.light.text },
-  daySelected: { backgroundColor: Colors.light.primary },
+  today: { backgroundColor: 'rgba(0,0,0,0.06)' },
+  daySelected: { backgroundColor: '#000000' },
+  dots: { height: 5, flexDirection: 'row', gap: 3 },
+  dot: { width: 5, height: 5, borderRadius: 3 },
 });

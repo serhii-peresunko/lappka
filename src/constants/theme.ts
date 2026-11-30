@@ -7,45 +7,48 @@ import '@/global.css';
 
 import { Platform } from 'react-native';
 
-/** From the owner's wireframe: a warm light grey page, flat grey cards with darker grey tiles inside, and black. */
+/** The one fill for every card, tile and control: the ink brown at 4%. */
+export const SOFT_FILL = 'rgba(66,38,31,0.04)';
+
+/** A cream page, black ink and buttons, and one soft fill for everything that sits on the page. */
 export const Colors = {
   light: {
     text: '#000000',
-    textSecondary: '#4A4A4A',
-    textTertiary: '#8A8A8A',
-    background: '#EBEAE6',
+    textSecondary: '#6B6B6B',
+    textTertiary: '#A3A3A3',
+    background: '#FFFEF5',
     /** Round header buttons and the tab bar. */
-    control: '#E2E1DD',
-    /** Cards, rows and fields. */
-    surface: '#D9D9D9',
+    control: SOFT_FILL,
+    /** Neutral cards, rows and fields. */
+    surface: SOFT_FILL,
     /** Small pieces that sit on a surface. */
-    raised: '#CFCFCF',
-    backgroundElement: '#D9D9D9',
-    backgroundSelected: '#C6C6C6',
-    border: '#C9C9C9',
+    raised: SOFT_FILL,
+    backgroundElement: SOFT_FILL,
+    backgroundSelected: '#EBDDD0',
+    border: '#EEE1D5',
     primary: '#000000',
     primaryText: '#000000',
     onPrimary: '#FFFFFF',
-    primarySoft: '#CFCFCF',
-    hero: '#D9D9D9',
-    accent: '#FFFFFF',
+    primarySoft: SOFT_FILL,
+    hero: SOFT_FILL,
+    accent: SOFT_FILL,
     gold: '#000000',
     blue: '#000000',
-    blueSoft: '#CFCFCF',
+    blueSoft: SOFT_FILL,
     pink: '#000000',
-    pinkSoft: '#CFCFCF',
+    pinkSoft: SOFT_FILL,
     danger: '#A3281F',
-    dangerSoft: '#D9D9D9',
+    dangerSoft: SOFT_FILL,
   },
 } as const;
 
 /** One very soft shadow, for the few floating pieces (the tab bar, the add button). */
 export const CARD_SHADOW = {
   shadowColor: '#000000',
-  shadowOpacity: 0.08,
-  shadowRadius: 16,
-  shadowOffset: { width: 0, height: 6 },
-  elevation: 3,
+  shadowOpacity: 0.06,
+  shadowRadius: 12,
+  shadowOffset: { width: 0, height: 4 },
+  elevation: 2,
 } as const;
 
 /** Corner radii. */

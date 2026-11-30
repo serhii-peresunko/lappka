@@ -14,7 +14,7 @@ type IconButtonProps = Omit<PressableProps, 'style' | 'children'> & {
 
 /** The round icon button. */
 export function IconButton({ icon, label, size = 44, tone = 'surface', ...rest }: IconButtonProps) {
-  const fill = tone === 'accent' ? Colors.light.primary : tone === 'yellow' ? Colors.light.accent : Colors.light.control;
+  const fill = tone === 'accent' ? '#000000' : tone === 'yellow' ? Colors.light.accent : Colors.light.control;
   return (
     <Pressable
       accessibilityRole="button"

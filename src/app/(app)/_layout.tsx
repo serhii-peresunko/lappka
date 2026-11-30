@@ -1,5 +1,7 @@
 import { Stack } from 'expo-router';
 
+import { Colors } from '@/constants/theme';
+
 export default function AppLayout() {
   return (
     <Stack screenOptions={{ headerShown: false }}>
@@ -14,7 +16,7 @@ export default function AppLayout() {
           sheetGrabberVisible: true,
           sheetAllowedDetents: [0.88],
           sheetCornerRadius: 28,
-          contentStyle: { backgroundColor: '#EBEAE6' },
+          contentStyle: { backgroundColor: Colors.light.background },
         }}
       />
     </Stack>

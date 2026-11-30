@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 
@@ -7,25 +8,23 @@ import { ThemedText } from '@/components/themed-text';
 import { SymbolIcon } from '@/components/ui/symbol-icon';
 import { Colors } from '@/constants/theme';
 import { breedName } from '@/data/breeds';
-import { useAchievements } from '@/hooks/use-achievements';
 import { useEventActions } from '@/hooks/use-event-actions';
 import { useTask } from '@/hooks/use-task';
 import { useI18n } from '@/i18n';
 import { ageText, isoToInput } from '@/lib/dates';
-import { KIND_COLORS, KIND_ICONS } from '@/lib/event-kinds';
+import { KIND_ICONS } from '@/lib/event-kinds';
 import { pickPetPhoto } from '@/lib/pick-photo';
 import { lastVaccination } from '@/lib/repeat';
 import { useSession } from '@/providers/session';
 
 /**
- * The pet's passport card: a square photo at the top left, all the details beside it, and two tiles along the
- * bottom (last vaccination, achievements). Nothing on it opens a details screen.
+ * The pet's passport card: a wide portrait with the name and facts (the last vaccination among them)
+ * written over it. Nothing on it opens a details screen.
  */
 export function PetCardPager() {
   const { t, lang } = useI18n();
   const router = useRouter();
   const { session, events, setPetPhoto } = useSession();
-  const { list, unlockedCount } = useAchievements();
   const openEvent = useEventActions();
   const upload = useTask();
   const pet = session?.pet;
@@ -37,115 +36,106 @@ export function PetCardPager() {
     if (uri) await upload.run(() => setPetPhoto(uri));
   };
 
+  const sexSign = pet.sex === 'male' ? '\u2642' : '\u2640';
+  const facts = [
+    ageText(pet.birthDate, pet.approxAgeMonths, lang, true),
+    countryName(pet.country ?? 'UA', lang),
+    `${t('pet.chip')}: ${t(pet.chipped ? 'yes' : 'no').toLowerCase()}`,
+  ];
+  const vaccineText = vaccine ? `${t('petId.lastVaccine')}: ${isoToInput(vaccine.date)}` : t('petId.addVaccine');
+
   return (
     <View style={styles.card}>
-      <View style={styles.top}>
-        <View style={styles.photo}>
-          {pet.photo ? (
-            <Image source={{ uri: pet.photo }} style={StyleSheet.absoluteFill} resizeMode="cover" />
-          ) : (
-            <SymbolIcon ios={pet.type === 'cat' ? 'cat.fill' : 'dog.fill'} material="pets" color={Colors.light.text} size={44} />
-          )}
+      {/* The portrait fills the top of the card; everything about the pet is written over it. */}
+      <View style={styles.hero}>
+        {pet.photo ? (
+          <Image source={{ uri: pet.photo }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+        ) : (
+          // Without a photo: the logo's browns with a large, faint silhouette.
+          <LinearGradient colors={['#B59C8E', '#624C38']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill}>
+            <View style={styles.watermark}>
+              <SymbolIcon ios={pet.type === 'cat' ? 'cat.fill' : 'dog.fill'} material="pets" color="rgba(255,255,255,0.2)" size={150} />
+            </View>
+          </LinearGradient>
+        )}
+        {/* Darkens the lower part so white text reads on any photo. */}
+        <LinearGradient
+          pointerEvents="none"
+          colors={['transparent', 'rgba(30,16,10,0.72)']}
+          locations={[0.25, 1]}
+          style={StyleSheet.absoluteFill}
+        />
+
+        <View style={styles.heroTop}>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t(pet.photo ? 'pet.changePhoto' : 'pet.addPhoto')}
             hitSlop={8}
             disabled={upload.pending}
             onPress={changePhoto}
-            style={({ pressed }) => [styles.camera, (pressed || upload.pending) && { opacity: 0.6 }]}>
-            <SymbolIcon ios="camera.fill" material="photo_camera" color={Colors.light.text} size={13} />
+            style={({ pressed }) => [styles.round, (pressed || upload.pending) && { opacity: 0.6 }]}>
+            <SymbolIcon ios="camera.fill" material="photo_camera" color={Colors.light.text} size={16} />
           </Pressable>
+          {/* Settings, co-owner and delete. */}
+          <PetMenuButton onPhoto />
         </View>
 
         {/* Plain text: everything is on the card, so it does not open another screen. */}
-        <View style={styles.info}>
+        <View style={styles.identity}>
           <View style={styles.nameRow}>
             <ThemedText style={styles.name} numberOfLines={1}>
               {pet.name}
             </ThemedText>
-            {pet.verified ? <SymbolIcon ios="checkmark.seal.fill" material="verified" color={Colors.light.text} size={15} /> : null}
+            {pet.verified ? <SymbolIcon ios="checkmark.seal.fill" material="verified" color="#FFFFFF" size={18} /> : null}
             {/* There is no system symbol for sex, so the classic signs are used: male / female. */}
             <ThemedText style={styles.sex} accessibilityLabel={t(pet.sex)}>
-              {pet.sex === 'male' ? '\u2642' : '\u2640'}
+              {sexSign}
             </ThemedText>
           </View>
-          <ThemedText style={styles.detail} numberOfLines={2}>
+          <ThemedText style={styles.breed} numberOfLines={1}>
             {breedName(pet.breed, lang)}
           </ThemedText>
-          <ThemedText style={styles.detail} numberOfLines={1}>
-            {ageText(pet.birthDate, pet.approxAgeMonths, lang, true)}
-          </ThemedText>
-          <ThemedText style={styles.detail} numberOfLines={1}>
-            {countryName(pet.country ?? 'UA', lang)}
-          </ThemedText>
-          <ThemedText style={styles.detail} numberOfLines={1}>
-            {`${t('pet.chip')}: ${t(pet.chipped ? 'yes' : 'no').toLowerCase()}`}
-          </ThemedText>
+          <View style={styles.facts}>
+            {facts.map((fact) => (
+              <View key={fact} style={styles.fact}>
+                <ThemedText style={styles.factText} numberOfLines={1}>
+                  {fact}
+                </ThemedText>
+              </View>
+            ))}
+            {/* The last vaccination sits with the other facts; a tap opens it, or adds the first one. */}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={vaccineText}
+              hitSlop={6}
+              onPress={() => (vaccine ? openEvent(vaccine) : router.push({ pathname: '/add-event', params: { kind: 'vaccine' } }))}
+              style={({ pressed }) => [styles.fact, styles.factButton, pressed && { opacity: 0.6 }]}>
+              <SymbolIcon {...KIND_ICONS.vaccine} color="#FFFFFF" size={12} />
+              <ThemedText style={styles.factText} numberOfLines={1}>
+                {vaccineText}
+              </ThemedText>
+              <SymbolIcon ios="chevron.right" material="chevron_right" color="#FFFFFF" size={9} />
+            </Pressable>
+          </View>
         </View>
-
-        {/* Settings, co-owner and delete. */}
-        <View style={styles.menu}>
-          <PetMenuButton />
-        </View>
-      </View>
-
-      <View style={styles.stats}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${t('petId.lastVaccine')}: ${vaccine ? isoToInput(vaccine.date) : t('petId.addVaccine')}`}
-          onPress={() => (vaccine ? openEvent(vaccine) : router.push({ pathname: '/add-event', params: { kind: 'vaccine' } }))}
-          style={({ pressed }) => [styles.half, pressed && { opacity: 0.6 }]}>
-          <View style={styles.statCircle}>
-            <SymbolIcon {...KIND_ICONS.vaccine} color={KIND_COLORS.vaccine} size={16} />
-          </View>
-          <View style={styles.statText}>
-            <ThemedText style={styles.statLabel} numberOfLines={1} adjustsFontSizeToFit>
-              {t('petId.lastVaccine')}
-            </ThemedText>
-            <ThemedText style={styles.statValue} numberOfLines={1}>
-              {vaccine ? isoToInput(vaccine.date) : t('petId.addVaccine')}
-            </ThemedText>
-          </View>
-        </Pressable>
-
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('home.seeAchievements')}
-          onPress={() => router.push('/achievements')}
-          style={({ pressed }) => [styles.half, pressed && { opacity: 0.6 }]}>
-          <View style={styles.statCircle}>
-            <SymbolIcon ios="trophy.fill" material="emoji_events" color={Colors.light.text} size={15} />
-          </View>
-          <View style={styles.statText}>
-            <ThemedText style={styles.statLabel} numberOfLines={1}>
-              {t('petId.achievements')}
-            </ThemedText>
-            <ThemedText style={styles.statValue}>
-              {unlockedCount}/{list.length}
-            </ThemedText>
-          </View>
-        </Pressable>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  // 250 high with a 161 square photo 16 from the top and left, as in the wireframe.
-  card: { gap: 16, padding: 16, borderRadius: 12, backgroundColor: Colors.light.surface },
-  top: { flexDirection: 'row', gap: 14 },
-  photo: { width: '46%', aspectRatio: 1, borderRadius: 12, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.light.raised },
-  camera: { position: 'absolute', right: 8, bottom: 8, width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.light.accent },
-  info: { flex: 1, justifyContent: 'center', gap: 2 },
-  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4, paddingRight: 4 },
-  name: { flexShrink: 1, fontSize: 24, lineHeight: 29, fontWeight: '500' },
-  sex: { fontSize: 18, lineHeight: 24, fontWeight: '500' },
-  menu: { position: 'absolute', top: 0, right: 0 },
-  detail: { color: Colors.light.textSecondary, fontSize: 14, lineHeight: 19, fontWeight: '500' },
-  stats: { flexDirection: 'row', gap: 8 },
-  statCircle: { width: 34, height: 34, borderRadius: 17, alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.light.surface },
-  half: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, height: 52, paddingHorizontal: 9, borderRadius: 12, backgroundColor: Colors.light.raised },
-  statText: { flex: 1 },
-  statLabel: { color: Colors.light.textSecondary, fontSize: 10, lineHeight: 13, fontWeight: '500' },
-  statValue: { fontSize: 14, lineHeight: 18, fontWeight: '500', fontVariant: ['tabular-nums'] },
+  card: { borderRadius: 12, overflow: 'hidden', backgroundColor: '#FFFFFF' },
+  hero: { height: 256, justifyContent: 'space-between', padding: 12 },
+  watermark: { position: 'absolute', right: 4, top: 52 },
+  heroTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  round: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.92)' },
+  identity: { gap: 2, paddingHorizontal: 4 },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  name: { flexShrink: 1, color: '#FFFFFF', fontSize: 32, lineHeight: 38, fontWeight: '700', letterSpacing: -0.8 },
+  sex: { color: '#FFFFFF', fontSize: 22, lineHeight: 28, fontWeight: '500' },
+  breed: { color: 'rgba(255,255,255,0.88)', fontSize: 15, lineHeight: 20, fontWeight: '500' },
+  facts: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 },
+  fact: { height: 28, paddingHorizontal: 10, borderRadius: 999, justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.2)' },
+  factButton: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  factText: { color: '#FFFFFF', fontSize: 12, lineHeight: 16, fontWeight: '600' },
 });
