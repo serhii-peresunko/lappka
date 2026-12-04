@@ -43,7 +43,7 @@ export default function HomeScreen() {
               <PetCardPager />
             </View>
 
-            <View style={styles.section}>
+            <View style={[styles.section, styles.last]}>
               <ThemedText style={styles.sectionTitle}>{t('home.nextEvents')}</ThemedText>
               <NextEvents />
             </View>
@@ -57,7 +57,7 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   scroll: { flexGrow: 1, paddingHorizontal: Spacing.three, paddingBottom: TAB_BAR_SPACE },
-  content: { width: '100%', maxWidth: 460, alignSelf: 'center', gap: 40 },
+  content: { width: '100%', maxWidth: 460, alignSelf: 'center', gap: 40, flexGrow: 1 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   avatar: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#000000', alignItems: 'center', justifyContent: 'center' },
   avatarText: { color: '#FFFFFF', fontSize: 20, lineHeight: 26, fontWeight: '500' },
@@ -65,5 +65,7 @@ const styles = StyleSheet.create({
   ownerName: { fontSize: 24, lineHeight: 29, fontWeight: '400' },
   ownerEmail: { color: Colors.light.textSecondary, fontSize: 11, lineHeight: 14, fontWeight: '400' },
   section: { gap: 14 },
+  // Takes the rest of the screen, so an empty list sits in the middle of it.
+  last: { flexGrow: 1 },
   sectionTitle: { fontSize: 28, lineHeight: 34, fontWeight: '500', paddingLeft: 2 },
 });

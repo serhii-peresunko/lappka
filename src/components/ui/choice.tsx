@@ -55,7 +55,7 @@ export function ChoiceChips<T extends string>({ options, value, onChange }: Choi
 export function Segmented<T extends string>({ options, value, onChange }: ChoiceProps<T>) {
   const theme = useTheme();
   return (
-    <View style={[styles.segmented, { backgroundColor: theme.surface }]}>
+    <View style={[styles.segmented, { backgroundColor: theme.surface, borderColor: theme.outline }]}>
       {options.map((option) => {
         const selected = option.value === value;
         return (
@@ -95,6 +95,7 @@ const styles = StyleSheet.create({
   },
   segmented: {
     flexDirection: 'row',
+    borderWidth: 1,
     borderRadius: 999,
     padding: 4,
   },

@@ -50,7 +50,7 @@ export function EventTimeline({ groups, withDate = false }: { groups: Group[]; w
                   {t(kindKey(event.kind))}
                 </ThemedText>
                 {note ? (
-                  <ThemedText style={styles.note} numberOfLines={1}>
+                  <ThemedText style={styles.note} numberOfLines={2}>
                     {note}
                   </ThemedText>
                 ) : null}

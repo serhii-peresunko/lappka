@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="1024" height="1024"><defs>
+<linearGradient id="cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF9F3"/><stop offset="1" stop-color="#FBE9DC"/></linearGradient>
+<linearGradient id="coral" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF9579"/><stop offset="1" stop-color="#EF6447"/></linearGradient>
+<linearGradient id="paper" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FBF5F0"/></linearGradient>
+<filter id="clayCoral" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+  <feGaussianBlur in="SourceAlpha" stdDeviation="10" result="b"/>
+  <feOffset in="b" dx="-6.0" dy="-12" result="o1"/>
+  <feComposite in="SourceAlpha" in2="o1" operator="arithmetic" k2="1" k3="-1" result="rimLow"/>
+  <feFlood flood-color="#B23C26" flood-opacity="0.55"/>
+  <feComposite in2="rimLow" operator="in" result="shade"/>
+  <feOffset in="b" dx="5.0" dy="10.2" result="o2"/>
+  <feComposite in="SourceAlpha" in2="o2" operator="arithmetic" k2="1" k3="-1" result="rimHigh"/>
+  <feFlood flood-color="#FFD9CC" flood-opacity="0.85"/>
+  <feComposite in2="rimHigh" operator="in" result="light"/>
+  <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="shade"/><feMergeNode in="light"/></feMerge>
+</filter>
+<filter id="clayWhite" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+  <feGaussianBlur in="SourceAlpha" stdDeviation="10" result="b"/>
+  <feOffset in="b" dx="-6.0" dy="-12" result="o1"/>
+  <feComposite in="SourceAlpha" in2="o1" operator="arithmetic" k2="1" k3="-1" result="rimLow"/>
+  <feFlood flood-color="#D9C4B6" flood-opacity="0.75"/>
+  <feComposite in2="rimLow" operator="in" result="shade"/>
+  <feOffset in="b" dx="5.0" dy="10.2" result="o2"/>
+  <feComposite in="SourceAlpha" in2="o2" operator="arithmetic" k2="1" k3="-1" result="rimHigh"/>
+  <feFlood flood-color="#FFFFFF" flood-opacity="1"/>
+  <feComposite in2="rimHigh" operator="in" result="light"/>
+  <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="shade"/><feMergeNode in="light"/></feMerge>
+</filter>
+<filter id="shSoft" x="-40%" y="-40%" width="180%" height="190%">
+  <feGaussianBlur in="SourceAlpha" stdDeviation="20"/>
+  <feOffset dy="22" result="o"/>
+  <feFlood flood-color="#C0573B" flood-opacity="0.26"/>
+  <feComposite in2="o" operator="in"/>
+</filter>
+<filter id="shSmall" x="-40%" y="-40%" width="180%" height="190%">
+  <feGaussianBlur in="SourceAlpha" stdDeviation="8"/>
+  <feOffset dy="8" result="o"/>
+  <feFlood flood-color="#B8402A" flood-opacity="0.22"/>
+  <feComposite in2="o" operator="in"/>
+</filter>
+
+<clipPath id="sqClip"><rect x="148" y="252" width="216" height="210" rx="60"/></clipPath></defs><rect width="512" height="512" rx="112" fill="url(#cream)"/>
+<g transform="translate(256 260) scale(0.86) translate(-256 -280)">
+  <g filter="url(#shSoft)">
+<ellipse cx="122" cy="222" rx="34" ry="44" transform="rotate(-25 122 222)"/>
+<ellipse cx="204" cy="148" rx="35" ry="47" transform="rotate(-12 204 148)"/>
+<ellipse cx="308" cy="148" rx="35" ry="47" transform="rotate(12 308 148)"/>
+<ellipse cx="390" cy="222" rx="34" ry="44" transform="rotate(25 390 222)"/><rect x="148" y="252" width="216" height="210" rx="60"/></g>
+  <g fill="url(#coral)" filter="url(#clayCoral)">
+<ellipse cx="122" cy="222" rx="34" ry="44" transform="rotate(-25 122 222)"/>
+<ellipse cx="204" cy="148" rx="35" ry="47" transform="rotate(-12 204 148)"/>
+<ellipse cx="308" cy="148" rx="35" ry="47" transform="rotate(12 308 148)"/>
+<ellipse cx="390" cy="222" rx="34" ry="44" transform="rotate(25 390 222)"/></g>
+  <g fill="url(#paper)" filter="url(#clayWhite)"><rect x="148" y="252" width="216" height="210" rx="60"/></g>
+  <g filter="url(#clayCoral)"><g clip-path="url(#sqClip)"><rect x="140" y="244" width="232" height="70" fill="url(#coral)"/></g></g>
+  <g fill="#FFFFFF" filter="url(#clayWhite)"><rect x="204" y="232" width="17" height="38" rx="8.5"/><rect x="291" y="232" width="17" height="38" rx="8.5"/></g>
+  <g fill="#EADFD6">
+    <circle cx="210" cy="356" r="10"/><circle cx="256" cy="356" r="10"/><circle cx="302" cy="356" r="10"/>
+    <circle cx="210" cy="406" r="10"/><circle cx="302" cy="406" r="10"/>
+  </g>
+  <circle cx="256" cy="406" r="14" fill="#F06A4D"/>
+</g></svg>

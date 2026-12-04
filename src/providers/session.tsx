@@ -1,9 +1,12 @@
 import type { User } from '@supabase/supabase-js';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type PropsWithChildren } from 'react';
 
+import { lastVaccinationEvent } from '@/lib/vaccination';
 import * as api from '@/lib/api';
 import { signInWithEmail, signInWithProvider, signUpWithEmail, type AuthMethod } from '@/lib/auth';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import { UI_ONLY } from '@/lib/ui-only';
+import { useLocalSession } from '@/providers/local-session';
 
 export type { AuthMethod };
 
@@ -50,9 +53,12 @@ export type PetEvent = {
   time: string | null;
   /** Repeats after the first date; null or missing for a one-off event. */
   repeat?: Repeat | null;
+  /** Minutes before the event to remind the owner; null or missing for no reminder. */
+  reminder?: number | null;
+  /** Added by the app itself (not by the owner), e.g. the yearly vaccination reminder. */
 };
 
-type Session = {
+export type Session = {
   method: AuthMethod;
   email: string;
   ownerName: string;
@@ -62,7 +68,7 @@ type Session = {
 /** loading: restoring the saved sign-in or fetching the account. error: signed in, but the account could not be read. */
 export type SessionStatus = 'loading' | 'ready' | 'error';
 
-type SessionContextValue = {
+export type SessionContextValue = {
   status: SessionStatus;
   session: Session | null;
   /** The pet type picked in the first pet step, before the details are saved. */
@@ -77,7 +83,8 @@ type SessionContextValue = {
   reload: () => void;
   // Everything below is saved on the server first; the app changes only when that worked, and throws if not.
   saveOwnerName: (name: string) => Promise<void>;
-  savePet: (pet: Pet) => Promise<void>;
+  /** Saves the pet. With the date of its last vaccination, the next one is planned for a year later by the app. */
+  savePet: (pet: Pet, lastVaccination?: string | null) => Promise<void>;
   setPetPhoto: (uri: string | null) => Promise<void>;
   /** Deletes the pet and its events; the app then asks for a new pet (onboarding). */
   removePet: () => Promise<void>;
@@ -104,7 +111,7 @@ const methodOf = (user: User): AuthMethod => {
   return provider === 'google' || provider === 'apple' ? provider : 'email';
 };
 
-export function SessionProvider({ children }: PropsWithChildren) {
+function ServerSessionProvider({ children }: PropsWithChildren) {
   // undefined: the saved sign-in is not read yet. null: signed out.
   const [user, setUser] = useState<User | null | undefined>(isSupabaseConfigured ? undefined : null);
   const [account, setAccount] = useState<Account | null>(null);
@@ -195,10 +202,19 @@ export function SessionProvider({ children }: PropsWithChildren) {
   );
 
   const savePet = useCallback(
-    async (pet: Pet) => {
+    async (pet: Pet, lastVaccination?: string | null) => {
       const { userId: id } = requireAccount();
       const saved = await api.createPet(id, pet);
       patch(id, () => ({ pet: saved }));
+      if (!lastVaccination) return;
+      // The pet is saved; a failure here only means the vaccination is missing from the calendar, and it can be added by hand.
+      try {
+        const added: PetEvent[] = [];
+        added.push(await api.createEvent(saved.id, lastVaccinationEvent(lastVaccination)));
+        patch(id, (current) => ({ events: [...current.events, ...added] }));
+      } catch (error) {
+        console.warn('Could not add the vaccination', error);
+      }
     },
     [requireAccount, patch]
   );
@@ -256,6 +272,12 @@ export function SessionProvider({ children }: PropsWithChildren) {
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }
+
+function LocalSessionProvider({ children }: PropsWithChildren) {
+  return <SessionContext.Provider value={useLocalSession()}>{children}</SessionContext.Provider>;
+}
+
+export const SessionProvider = UI_ONLY ? LocalSessionProvider : ServerSessionProvider;
 
 export function useSession() {
   const context = useContext(SessionContext);

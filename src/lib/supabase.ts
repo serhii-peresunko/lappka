@@ -3,6 +3,8 @@ import 'expo-sqlite/localStorage/install';
 import { createClient } from '@supabase/supabase-js';
 import { AppState } from 'react-native';
 
+import { UI_ONLY } from '@/lib/ui-only';
+
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
 const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '';
 
@@ -13,8 +15,9 @@ export const isSupabaseConfigured = /^https?:\/\//.test(url) && !url.includes('Y
 export const supabase = createClient(isSupabaseConfigured ? url : 'http://localhost', isSupabaseConfigured ? key : 'not-configured', {
   auth: {
     storage: localStorage,
-    autoRefreshToken: true,
-    persistSession: true,
+    // In design mode the client stays idle: a saved sign-in is neither read nor refreshed (it is kept for later).
+    autoRefreshToken: !UI_ONLY,
+    persistSession: !UI_ONLY,
     detectSessionInUrl: false,
     flowType: 'pkce',
   },
@@ -22,7 +25,7 @@ export const supabase = createClient(isSupabaseConfigured ? url : 'http://localh
 
 // Refresh the token only while the app is in front.
 AppState.addEventListener('change', (state) => {
-  if (!isSupabaseConfigured) return;
+  if (!isSupabaseConfigured || UI_ONLY) return;
   if (state === 'active') supabase.auth.startAutoRefresh();
   else supabase.auth.stopAutoRefresh();
 });

@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BreedIcon } from '@/components/ui/breed-icon';
+import { FieldIcon } from '@/components/ui/field-icon';
 import { Spacing } from '@/constants/theme';
 import { fontFamilyFor } from '@/constants/typography';
 import { breedName, breedsFor } from '@/data/breeds';
@@ -50,21 +51,20 @@ export function BreedField({ type, value, onChange, error }: BreedFieldProps) {
 
   return (
     <View style={styles.wrapper}>
-      <ThemedText type="smallBold" style={styles.fieldLabel}>
-        {t('pet.breed')}
-      </ThemedText>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${t('pet.breed')}: ${value ? breedName(value, lang) : '—'}`}
         onPress={() => setOpen(true)}
-        style={[
-          styles.field,
-          { backgroundColor: theme.surface, borderColor: error ? theme.danger : 'transparent' },
-        ]}>
-        {value ? <BreedIcon type={type} breed={value} size={32} /> : null}
-        <ThemedText style={[styles.value, { color: value ? theme.text : theme.textSecondary }]} numberOfLines={1}>
-          {value ? breedName(value, lang) : t('pet.chooseBreed')}
-        </ThemedText>
+        style={[styles.field, { backgroundColor: theme.surface, borderColor: error ? theme.danger : theme.outline }]}>
+        {value ? <BreedIcon type={type} breed={value} size={40} /> : <FieldIcon icon={{ ios: 'pawprint.fill', material: 'pets' }} />}
+        <View style={styles.column}>
+          <ThemedText themeColor="textSecondary" style={styles.caption}>
+            {t('pet.breed')}
+          </ThemedText>
+          <ThemedText style={[styles.value, { color: value ? theme.text : theme.textTertiary }]} numberOfLines={1}>
+            {value ? breedName(value, lang) : t('pet.chooseBreed')}
+          </ThemedText>
+        </View>
         <SymbolView
           name={{ ios: 'chevron.down', android: 'expand_more', web: 'expand_more' }}
           tintColor={theme.textSecondary}
@@ -86,7 +86,7 @@ export function BreedField({ type, value, onChange, error }: BreedFieldProps) {
                 accessibilityLabel={t('close')}
                 hitSlop={8}
                 onPress={close}
-                style={[styles.close, { backgroundColor: theme.backgroundSelected }]}>
+                style={[styles.close, { backgroundColor: theme.backgroundSelected, borderWidth: 1, borderColor: theme.outline }]}>
                 <SymbolView
                   name={{ ios: 'xmark', android: 'close', web: 'close' }}
                   tintColor={theme.text}
@@ -100,7 +100,7 @@ export function BreedField({ type, value, onChange, error }: BreedFieldProps) {
             </View>
 
             <View
-              style={[styles.search, { backgroundColor: theme.surface, borderColor: 'transparent' }]}>
+              style={[styles.search, { backgroundColor: theme.surface, borderColor: theme.outline }]}>
               <SymbolView
                 name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }}
                 tintColor={theme.textSecondary}
@@ -126,7 +126,7 @@ export function BreedField({ type, value, onChange, error }: BreedFieldProps) {
                 <Pressable
                   accessibilityRole="button"
                   onPress={() => pick(query.trim())}
-                  style={[styles.row, { backgroundColor: theme.primarySoft }]}>
+                  style={[styles.row, { backgroundColor: theme.primarySoft, borderWidth: 1, borderColor: theme.outline }]}>
                   <SymbolView
                     name={{ ios: 'plus.circle.fill', android: 'add_circle', web: 'add_circle' }}
                     tintColor={theme.primary}
@@ -148,9 +148,9 @@ export function BreedField({ type, value, onChange, error }: BreedFieldProps) {
                     onPress={() => pick(item)}
                     style={[
                       styles.row,
-                      { backgroundColor: selected ? theme.primarySoft : theme.surface },
+                      { backgroundColor: selected ? theme.primarySoft : theme.surface, borderWidth: selected ? 2 : 1, borderColor: selected ? theme.text : theme.outline },
                     ]}>
-                    <BreedIcon type={type} breed={item} size={40} />
+                    <BreedIcon type={type} breed={item} size={52} />
                     <ThemedText
                       type={selected ? 'smallBold' : 'default'}
                       style={[styles.rowText, selected && { color: theme.primaryText }]}>
@@ -176,23 +176,13 @@ export function BreedField({ type, value, onChange, error }: BreedFieldProps) {
 }
 
 const styles = StyleSheet.create({
-  fieldLabel: { paddingLeft: 4 },
   wrapper: {
     gap: Spacing.one + Spacing.half,
   },
-  field: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.two,
-    minHeight: 54,
-    paddingHorizontal: Spacing.three,
-    borderWidth: 1.5,
-    borderRadius: 16,
-  },
-  value: {
-    flex: 1,
-    fontSize: 16,
-  },
+  field: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 58, paddingVertical: 7, paddingLeft: 8, paddingRight: 18, borderWidth: 1.5, borderRadius: 29 },
+  column: { flex: 1 },
+  caption: { fontSize: 11, lineHeight: 15, fontWeight: '600' },
+  value: { fontSize: 16, lineHeight: 22 },
   sheet: {
     flex: 1,
   },
@@ -222,7 +212,7 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.two,
     paddingHorizontal: Spacing.three,
     borderWidth: 1,
-    borderRadius: 8,
+    borderRadius: 26,
     minHeight: 52,
   },
   input: {
@@ -244,7 +234,7 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
     minHeight: 60,
     paddingHorizontal: Spacing.three - Spacing.one,
-    borderRadius: 8,
+    borderRadius: 20,
   },
   rowText: {
     flex: 1,

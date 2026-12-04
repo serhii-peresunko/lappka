@@ -1,6 +1,16 @@
-import { Colors } from '@/constants/theme';
+import { createContext, useContext } from 'react';
 
-/** The app is light only, so this is a constant; kept as a hook so screens do not change if a theme comes back. */
+import { Colors, REGISTRATION_COLORS, type Palette } from '@/constants/theme';
+
+/** The palette in force. A navigator can hand its screens another one (registration wears the first screen's style). */
+export const PaletteContext = createContext<Palette>(Colors.light);
+
+/** The app is light only; the palette changes only where a PaletteContext says so. */
 export function useTheme() {
-  return Colors.light;
+  return useContext(PaletteContext);
+}
+
+/** True on the registration screens, whose fields and tiles are rounder, like the first screen's buttons. */
+export function useRegistrationLook() {
+  return useContext(PaletteContext) === REGISTRATION_COLORS;
 }

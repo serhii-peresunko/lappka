@@ -6,7 +6,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-na
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { FormScreen } from '@/components/ui/form-screen';
-import { PetArt } from '@/components/ui/pet-art';
+import { BreedArt } from '@/components/ui/breed-art';
 import { Spacing } from '@/constants/theme';
 import { useI18n } from '@/i18n';
 import { useTheme } from '@/hooks/use-theme';
@@ -22,10 +22,11 @@ export default function PetTypeScreen() {
 
   return (
     <FormScreen
+      logo
       step={2}
-      eyebrow={t('step', { n: 2 })}
+      steps={8}
+      eyebrow={t('step', { n: 2, total: 8 })}
       title={t('petType.title')}
-      subtitle={t('petType.subtitle')}
       footer={
         <Button
           title={t('continue')}
@@ -76,15 +77,15 @@ function PetCard({
         style={[
           styles.card,
           {
-            borderColor: selected ? theme.text : theme.surface,
+            borderColor: selected ? theme.highlight : theme.outline,
             backgroundColor: theme.surface,
           },
           animated,
         ]}>
-        <View style={[styles.art, { backgroundColor: selected ? theme.hero : theme.raised }]}>
-          <PetArt type={type} size={104} color={theme.text} accent={theme.primary} bandana strokeWidth={4} />
+        <View style={[styles.art, { backgroundColor: theme.hero }]}>
+          <BreedArt type={type} breed="Mixed breed" size={116} />
         </View>
-        <ThemedText type="subtitle" style={[styles.label, selected && { color: theme.primaryText }]}>
+        <ThemedText type="subtitle" style={[styles.label, { color: theme.heading }]}>
           {label}
         </ThemedText>
         <View
@@ -119,17 +120,18 @@ const styles = StyleSheet.create({
   card: {
     alignItems: 'center',
     gap: Spacing.three,
-    paddingVertical: Spacing.four,
+    paddingVertical: Spacing.three,
     paddingHorizontal: Spacing.two,
     borderWidth: 2,
-    borderRadius: 8,
+    borderRadius: 32,
   },
   art: {
-    width: 132,
-    height: 132,
-    borderRadius: 66,
+    width: 124,
+    height: 124,
+    borderRadius: 62,
     alignItems: 'center',
-    justifyContent: 'center',
+    justifyContent: 'flex-end',
+    overflow: 'hidden',
   },
   label: {
     fontSize: 24,

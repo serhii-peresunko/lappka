@@ -6,7 +6,7 @@ import type { EventKind, Pet, PetEvent, PetSex, PetType, Repeat } from '@/provid
 const BUCKET = 'pet-photos';
 const PHOTO_LINK_SECONDS = 60 * 60 * 24 * 7;
 const PET_COLUMNS = 'id, type, name, sex, birth_date, approx_age_months, breed, bio, instagram, country, photo_path, chipped, verified';
-const EVENT_COLUMNS = 'id, kind, description, date, time, repeat_every, repeat_unit';
+const EVENT_COLUMNS = 'id, kind, description, date, time, repeat_every, repeat_unit, reminder_minutes';
 
 type PetRow = {
   id: string;
@@ -32,6 +32,7 @@ type EventRow = {
   time: string | null;
   repeat_every: number | null;
   repeat_unit: Repeat['unit'] | null;
+  reminder_minutes: number | null;
 };
 
 /** A pet as stored: the app's Pet plus the ids needed to change it. */
@@ -71,6 +72,7 @@ const toEvent = (row: EventRow): PetEvent => ({
   // Postgres returns "HH:MM:SS"; the app works with "HH:MM".
   time: row.time ? row.time.slice(0, 5) : null,
   repeat: row.repeat_every && row.repeat_unit ? { every: row.repeat_every, unit: row.repeat_unit } : null,
+  reminder: row.reminder_minutes,
 });
 
 const eventFields = (event: Omit<PetEvent, 'id'>) => ({
@@ -80,6 +82,7 @@ const eventFields = (event: Omit<PetEvent, 'id'>) => ({
   time: event.time,
   repeat_every: event.repeat?.every ?? null,
   repeat_unit: event.repeat?.unit ?? null,
+  reminder_minutes: event.reminder ?? null,
 });
 
 export async function loadAccount(userId: string) {

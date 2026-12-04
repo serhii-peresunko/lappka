@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
@@ -14,7 +13,7 @@ type EventCardProps = {
   when?: string;
   /** "tile" is a tall card for a two-column grid; "wide" is a full-width row. */
   variant?: 'tile' | 'wide';
-  /** The card to draw the eye to (the next event): a soft glow, a light sheen and a small label. */
+  /** The card to draw the eye to (the next event): a soft glow and a small label. */
   highlightLabel?: string;
 };
 
@@ -46,13 +45,6 @@ export function EventCard({ event, when, variant = 'wide', highlightLabel }: Eve
       <View style={[styles.tile, { backgroundColor: tint }, highlightLabel ? styles.glow : null]}>
         {highlightLabel ? (
           <>
-            <LinearGradient
-              colors={['rgba(255,255,255,0.75)', 'rgba(255,255,255,0)']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.sheen}
-              pointerEvents="none"
-            />
             <View style={styles.pill}>
               <ThemedText type="small" style={styles.pillText}>
                 {highlightLabel}
@@ -101,7 +93,6 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.9)',
   },
-  sheen: { ...(StyleSheet.absoluteFill as object), borderRadius: 24 },
   pill: {
     position: 'absolute',
     top: 14,

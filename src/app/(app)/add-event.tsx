@@ -17,6 +17,7 @@ import {
   todayIso,
   toIso,
 } from '@/lib/dates';
+import { ensureReminderPermission } from '@/lib/reminders';
 import { EVENT_KIND_ORDER, KIND_CARD, KIND_ICONS, kindKey } from '@/lib/event-kinds';
 import { useI18n } from '@/i18n';
 import { useSession, type EventKind, type Repeat } from '@/providers/session';
@@ -53,6 +54,16 @@ function modeOf(repeat: Repeat | null | undefined): RepeatMode {
 
 const UNITS: Repeat['unit'][] = ['day', 'week', 'month', 'year'];
 
+type ReminderMode = 'none' | 'hour' | 'day' | 'week';
+
+/** Which reminder button an existing reminder matches (anything else counts as none). */
+function reminderModeOf(minutes: number | null | undefined): ReminderMode {
+  if (minutes === 10080) return 'week';
+  if (minutes === 1440) return 'day';
+  if (minutes === 60) return 'hour';
+  return 'none';
+}
+
 /** Add an event to the calendar: what, which kind, which day and (optionally) what time. */
 export default function AddEventScreen() {
   const router = useRouter();
@@ -71,8 +82,20 @@ export default function AddEventScreen() {
   const [pickingTime, setPickingTime] = useState(false);
   const [pickingDate, setPickingDate] = useState(false);
   const [pickingRepeat, setPickingRepeat] = useState(false);
+  const [pickingReminder, setPickingReminder] = useState(false);
+  const [reminderMode, setReminderMode] = useState<ReminderMode>(() => reminderModeOf(editing?.reminder));
   const [repeatMode, setRepeatMode] = useState<RepeatMode>(() => modeOf(editing?.repeat));
   const [custom, setCustom] = useState<Repeat>(editing?.repeat ?? { every: 2, unit: 'week' });
+
+  const reminder: number | null =
+    reminderMode === 'week' ? 10080 : reminderMode === 'day' ? 1440 : reminderMode === 'hour' ? 60 : null;
+
+  async function chooseReminder(mode: ReminderMode) {
+    setReminderMode(mode);
+    setPickingReminder(false);
+    // The first reminder asks the phone for permission to notify; a refusal is told once, not on every save.
+    if (mode !== 'none' && !(await ensureReminderPermission())) Alert.alert(t('event.reminder'), t('reminder.denied'));
+  }
 
   const date = parseDateInput(dateText);
   // The picker works with a real date; the form keeps the day as DD.MM.YYYY text.
@@ -83,7 +106,7 @@ export default function AddEventScreen() {
 
   async function save() {
     if (errors.date || !date) return;
-    const fields = { description: description.trim(), kind, date, time: time || null, repeat: repeatFor(repeatMode, custom) };
+    const fields = { description: description.trim(), kind, date, time: time || null, repeat: repeatFor(repeatMode, custom), reminder };
     // The sheet closes only once the server has the event; on a failure the form stays filled.
     if (await run(() => (editing ? updateEvent(editing.id, fields) : addEvent(fields)))) router.back();
   }
@@ -109,6 +132,14 @@ export default function AddEventScreen() {
     { value: 'yearly', label: t('repeat.yearly') },
     { value: 'custom', label: t('repeat.custom') },
   ];
+
+  const REMINDERS: { value: ReminderMode; label: string }[] = [
+    { value: 'none', label: t('reminder.none') },
+    { value: 'hour', label: t('reminder.hour') },
+    { value: 'day', label: t('reminder.day') },
+    { value: 'week', label: t('reminder.week') },
+  ];
+  const reminderLabel = REMINDERS.find((item) => item.value === reminderMode)?.label ?? '';
 
   // The row shows the chosen repeat; a custom one is spelled out ("Every 2 · Week").
   const repeatLabel =
@@ -153,6 +184,7 @@ export default function AddEventScreen() {
               setPickingDate((open) => !open);
               setPickingTime(false);
               setPickingRepeat(false);
+              setPickingReminder(false);
             }}
             style={styles.row}>
             <View style={styles.rowIcon}>
@@ -172,6 +204,7 @@ export default function AddEventScreen() {
               setPickingTime((open) => !open);
               setPickingDate(false);
               setPickingRepeat(false);
+              setPickingReminder(false);
             }}
             style={styles.row}>
             <View style={styles.rowIcon}>
@@ -230,6 +263,7 @@ export default function AddEventScreen() {
               setPickingRepeat((open) => !open);
               setPickingDate(false);
               setPickingTime(false);
+              setPickingReminder(false);
             }}
             style={styles.row}>
             <View style={styles.rowIcon}>
@@ -308,6 +342,54 @@ export default function AddEventScreen() {
               ) : null}
             </View>
           ) : null}
+          <View style={styles.divider} />
+          {/* Reminder: one row, like repeat; "a day", "an hour", or a time of your own. */}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`${t('event.reminder')}: ${reminderLabel}`}
+            accessibilityState={{ expanded: pickingReminder }}
+            onPress={() => {
+              setPickingReminder((open) => !open);
+              setPickingDate(false);
+              setPickingTime(false);
+              setPickingRepeat(false);
+            }}
+            style={styles.row}>
+            <View style={styles.rowIcon}>
+              <SymbolIcon ios="bell" material="notifications" color={theme.text} size={18} />
+            </View>
+            <ThemedText style={styles.rowLabel}>{t('event.reminder')}</ThemedText>
+            <View style={[styles.value, pickingReminder && styles.valueOpen]}>
+              <ThemedText style={[styles.valueText, reminderMode === 'none' && { color: theme.textSecondary }]}>{reminderLabel}</ThemedText>
+            </View>
+          </Pressable>
+          {pickingReminder ? (
+            <View style={styles.repeatBox}>
+              <View style={styles.chipsRow}>
+                {REMINDERS.map((item) => {
+                  const selected = item.value === reminderMode;
+                  return (
+                    <Pressable
+                      key={item.value}
+                      accessibilityRole="radio"
+                      accessibilityState={{ checked: selected }}
+                      hitSlop={4}
+                      onPress={() => void chooseReminder(item.value)}
+                      style={[styles.chip, styles.chipFlex, { backgroundColor: selected ? INK : theme.raised }]}>
+                      <ThemedText numberOfLines={1} adjustsFontSizeToFit style={[styles.chipText, { color: selected ? '#FFFFFF' : theme.text }]}>
+                        {item.label}
+                      </ThemedText>
+                    </Pressable>
+                  );
+                })}
+              </View>
+              {reminderMode !== 'none' && !time ? (
+                <ThemedText type="small" themeColor="textSecondary">
+                  {t('reminder.note')}
+                </ThemedText>
+              ) : null}
+            </View>
+          ) : null}
         </View>
 
         <TextField
@@ -358,6 +440,9 @@ const styles = StyleSheet.create({
   clear: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   repeatBox: { gap: 8, paddingTop: 2, paddingBottom: 12 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  // The reminder choices stay on one line: they share the width, and the text shrinks a little if it must.
+  chipsRow: { flexDirection: 'row', gap: 6 },
+  chipFlex: { flex: 1, paddingHorizontal: 6 },
   chip: { height: 32, paddingHorizontal: 12, borderRadius: 999, alignItems: 'center', justifyContent: 'center' },
   chipText: { fontSize: 13, lineHeight: 17, fontWeight: '600' },
   custom: { gap: 8 },

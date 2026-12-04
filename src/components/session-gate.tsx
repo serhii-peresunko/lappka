@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Colors, Spacing } from '@/constants/theme';
 import { useI18n } from '@/i18n';
 import { isSupabaseConfigured } from '@/lib/supabase';
+import { UI_ONLY } from '@/lib/ui-only';
 import { useSession } from '@/providers/session';
 
 /**
@@ -15,7 +16,7 @@ export function SessionGate() {
   const { status, reload, signOut } = useSession();
   const { t } = useI18n();
 
-  if (isSupabaseConfigured && status === 'ready') return null;
+  if ((UI_ONLY || isSupabaseConfigured) && status === 'ready') return null;
 
   return (
     <View style={styles.cover}>

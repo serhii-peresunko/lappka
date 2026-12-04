@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="1024" height="1024"><defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9D7C3"/><stop offset="1" stop-color="#86B596"/></linearGradient>
+<filter id="clay" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+  <feGaussianBlur in="SourceAlpha" stdDeviation="10" result="b"/>
+  <feOffset in="b" dx="-6" dy="-12" result="o1"/>
+  <feComposite in="SourceAlpha" in2="o1" operator="arithmetic" k2="1" k3="-1" result="rimLow"/>
+  <feFlood flood-color="#9DBFA8" flood-opacity="0.7"/>
+  <feComposite in2="rimLow" operator="in" result="shade"/>
+  <feOffset in="b" dx="5" dy="10" result="o2"/>
+  <feComposite in="SourceAlpha" in2="o2" operator="arithmetic" k2="1" k3="-1" result="rimHigh"/>
+  <feFlood flood-color="#FFFFFF" flood-opacity="0.9"/>
+  <feComposite in2="rimHigh" operator="in" result="light"/>
+  <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="shade"/><feMergeNode in="light"/></feMerge>
+</filter>
+<filter id="clayC" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+  <feGaussianBlur in="SourceAlpha" stdDeviation="10" result="b"/>
+  <feOffset in="b" dx="-6" dy="-12" result="o1"/>
+  <feComposite in="SourceAlpha" in2="o1" operator="arithmetic" k2="1" k3="-1" result="rimLow"/>
+  <feFlood flood-color="#B8402A" flood-opacity="0.55"/>
+  <feComposite in2="rimLow" operator="in" result="shade"/>
+  <feOffset in="b" dx="5" dy="10" result="o2"/>
+  <feComposite in="SourceAlpha" in2="o2" operator="arithmetic" k2="1" k3="-1" result="rimHigh"/>
+  <feFlood flood-color="#FFD9CC" flood-opacity="0.8"/>
+  <feComposite in2="rimHigh" operator="in" result="light"/>
+  <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="shade"/><feMergeNode in="light"/></feMerge>
+</filter>
+<filter id="sh" x="-40%" y="-40%" width="180%" height="190%">
+  <feGaussianBlur in="SourceAlpha" stdDeviation="20"/>
+  <feOffset dy="22" result="o"/>
+  <feFlood flood-color="#3E6B4C" flood-opacity="0.32"/>
+  <feComposite in2="o" operator="in"/>
+</filter></defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<g transform="translate(256 262) scale(0.82) translate(-256 -272)">
+  <g filter="url(#sh)"><g fill="#000">
+<path d="M256 262 C 300 262 322 300 346 334 C 370 368 372 410 338 424 C 306 438 284 420 256 420 C 228 420 206 438 174 424 C 140 410 142 368 166 334 C 190 300 212 262 256 262 Z"/>
+<ellipse cx="132" cy="236" rx="34" ry="44" transform="rotate(-25 132 236)"/>
+<ellipse cx="208" cy="160" rx="35" ry="47" transform="rotate(-12 208 160)"/>
+<ellipse cx="304" cy="160" rx="35" ry="47" transform="rotate(12 304 160)"/>
+<ellipse cx="380" cy="236" rx="34" ry="44" transform="rotate(25 380 236)"/></g></g>
+  <g fill="#FFFFFF" filter="url(#clay)">
+<path d="M256 262 C 300 262 322 300 346 334 C 370 368 372 410 338 424 C 306 438 284 420 256 420 C 228 420 206 438 174 424 C 140 410 142 368 166 334 C 190 300 212 262 256 262 Z"/>
+<ellipse cx="132" cy="236" rx="34" ry="44" transform="rotate(-25 132 236)"/>
+<ellipse cx="208" cy="160" rx="35" ry="47" transform="rotate(-12 208 160)"/>
+<ellipse cx="304" cy="160" rx="35" ry="47" transform="rotate(12 304 160)"/>
+<ellipse cx="380" cy="236" rx="34" ry="44" transform="rotate(25 380 236)"/></g><ellipse cx="304" cy="160" rx="35" ry="47" transform="rotate(12 304 160)" fill="#F47A5C" filter="url(#clayC)"/>
+</g></svg>

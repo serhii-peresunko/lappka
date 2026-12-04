@@ -16,7 +16,7 @@ export const Colors = {
     text: '#000000',
     textSecondary: '#6B6B6B',
     textTertiary: '#A3A3A3',
-    background: '#FFFEF5',
+    background: '#FFFFFF',
     /** Round header buttons and the tab bar. */
     control: SOFT_FILL,
     /** Neutral cards, rows and fields. */
@@ -25,9 +25,16 @@ export const Colors = {
     raised: SOFT_FILL,
     backgroundElement: SOFT_FILL,
     backgroundSelected: '#EBDDD0',
+    /** The edge of fields and controls; they have none where a soft fill already shows them. */
+    outline: 'transparent',
+    /** The empty part of a progress bar. */
+    track: '#EBDDD0',
     border: '#EEE1D5',
     primary: '#000000',
     primaryText: '#000000',
+    /** Screen headings, and the small coloured touches (progress, selection, the handwritten notes). */
+    heading: '#000000',
+    highlight: '#000000',
     onPrimary: '#FFFFFF',
     primarySoft: SOFT_FILL,
     hero: SOFT_FILL,
@@ -51,6 +58,9 @@ export const CARD_SHADOW = {
   elevation: 2,
 } as const;
 
+/** The faint edge of the white menus (the tab bar, the popup menu), which would melt into the white page. */
+export const MENU_EDGE = { borderWidth: 1, borderColor: 'rgba(0,0,0,0.08)' } as const;
+
 /** Corner radii. */
 export const Radius = { card: 20, tile: 12, control: 16, pill: 999 } as const;
 
@@ -58,6 +68,43 @@ export const Radius = { card: 20, tile: 12, control: 16, pill: 999 } as const;
 export const TAB_BAR_SPACE = 120;
 
 export type ThemeColor = keyof typeof Colors.light;
+
+export type Palette = Record<ThemeColor, string>;
+
+/** The first screen's colours: a warm cream page, black buttons, and the app icon's cocoa and sand. */
+export const Brand = { page: '#FFFDF5', ink: '#000000', cocoa: '#4A2D05', sand: '#F0B466' } as const;
+
+/** The warm thin lines of the registration screens. */
+const LINE = '#EFE4D0';
+const INK = Brand.ink;
+
+/** Registration looks like the first screen: its cream page and black buttons, cocoa headings and sand touches. */
+export const REGISTRATION_COLORS: Palette = {
+  ...Colors.light,
+  text: INK,
+  heading: Brand.cocoa,
+  highlight: Brand.sand,
+  textSecondary: '#7A7064',
+  textTertiary: '#A89F93',
+  background: Brand.page,
+  control: '#FFFFFF',
+  surface: '#FFFFFF',
+  raised: '#FFFFFF',
+  backgroundElement: '#FFFFFF',
+  backgroundSelected: '#FFFFFF',
+  primary: INK,
+  primaryText: INK,
+  onPrimary: '#FFFFFF',
+  primarySoft: '#FFFFFF',
+  hero: '#FFF4E2',
+  accent: '#FFFFFF',
+  gold: INK,
+  blue: INK,
+  pink: INK,
+  border: LINE,
+  outline: LINE,
+  track: '#F6E9D3',
+};
 
 export const Fonts = Platform.select({
   ios: {

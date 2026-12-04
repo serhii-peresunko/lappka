@@ -1,8 +1,20 @@
 import { Stack } from 'expo-router';
+import { useEffect } from 'react';
 
 import { Colors } from '@/constants/theme';
+import { useI18n } from '@/i18n';
+import { syncReminders } from '@/lib/reminders';
+import { useSession } from '@/providers/session';
 
 export default function AppLayout() {
+  const { events, session } = useSession();
+  const { t, locale } = useI18n();
+  const petName = session?.pet?.name ?? '';
+  // Whenever the events (or the language) change, the planned reminders are made again to match.
+  useEffect(() => {
+    void syncReminders(events, petName, t, locale);
+  }, [events, petName, t, locale]);
+
   return (
     <Stack screenOptions={{ headerShown: false }}>
       <Stack.Screen name="(tabs)" />

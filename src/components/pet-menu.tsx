@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
 import { SymbolIcon } from '@/components/ui/symbol-icon';
-import { Colors } from '@/constants/theme';
+import { Colors, MENU_EDGE } from '@/constants/theme';
 import { useTask } from '@/hooks/use-task';
 import { useI18n } from '@/i18n';
 import { useSession } from '@/providers/session';
@@ -113,6 +113,7 @@ const styles = StyleSheet.create({
     minWidth: 230,
     borderRadius: 8,
     backgroundColor: '#FFFFFF',
+    ...MENU_EDGE,
     overflow: 'hidden',
     shadowColor: '#000',
     shadowOpacity: 0.18,

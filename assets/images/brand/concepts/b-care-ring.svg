@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="1024" height="1024"><defs>
+<radialGradient id="gloss" cx="0.5" cy="0.5" r="0.5">
+  <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.9"/>
+  <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+</radialGradient>
+<filter id="puff" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+  <feGaussianBlur in="SourceAlpha" stdDeviation="9" result="h"/>
+  <feSpecularLighting in="h" surfaceScale="6" specularConstant="0.7" specularExponent="20" lighting-color="#FFFFFF" result="spec">
+    <fePointLight x="150" y="40" z="260"/>
+  </feSpecularLighting>
+  <feComposite in="spec" in2="SourceAlpha" operator="in" result="specIn"/>
+  <feComposite in="SourceGraphic" in2="specIn" operator="arithmetic" k2="1" k3="0.3"/>
+</filter>
+<filter id="blur12" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="12"/></filter>
+<filter id="blur4" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4"/></filter>
+<filter id="drop" x="-30%" y="-30%" width="160%" height="160%">
+  <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#000" flood-opacity="0.22"/>
+</filter>
+<g id="paw">
+<path d="M256 262 C 300 262 322 300 346 334 C 370 368 372 410 338 424 C 306 438 284 420 256 420 C 228 420 206 438 174 424 C 140 410 142 368 166 334 C 190 300 212 262 256 262 Z"/>
+<ellipse cx="132" cy="236" rx="34" ry="44" transform="rotate(-25 132 236)"/>
+<ellipse cx="208" cy="160" rx="35" ry="47" transform="rotate(-12 208 160)"/>
+<ellipse cx="304" cy="160" rx="35" ry="47" transform="rotate(12 304 160)"/>
+<ellipse cx="380" cy="236" rx="34" ry="44" transform="rotate(25 380 236)"/></g>
+<radialGradient id="bean-coral" cx="0.38" cy="0.3" r="0.8" fx="0.34" fy="0.24">
+  <stop offset="0" stop-color="#FFC9B3"/><stop offset="0.32" stop-color="#FF8B68"/>
+  <stop offset="0.75" stop-color="#EE5A3B"/><stop offset="1" stop-color="#C9432A"/></radialGradient><radialGradient id="bean-amber" cx="0.38" cy="0.3" r="0.8" fx="0.34" fy="0.24">
+  <stop offset="0" stop-color="#FFE2A6"/><stop offset="0.32" stop-color="#FFB547"/>
+  <stop offset="0.75" stop-color="#F28A1E"/><stop offset="1" stop-color="#D2680F"/></radialGradient><radialGradient id="bean-white" cx="0.38" cy="0.3" r="0.8" fx="0.34" fy="0.24">
+  <stop offset="0" stop-color="#FFFFFF"/><stop offset="0.32" stop-color="#FBF8F5"/>
+  <stop offset="0.75" stop-color="#ECE6E0"/><stop offset="1" stop-color="#D9D0C8"/></radialGradient>
+<linearGradient id="bgB" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#26305A"/><stop offset="1" stop-color="#121731"/></linearGradient>
+<linearGradient id="ringB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5EF2C6"/><stop offset="1" stop-color="#2EA8FF"/></linearGradient>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#bgB)"/>
+<circle cx="256" cy="256" r="168" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="34"/>
+<circle cx="256" cy="256" r="168" fill="none" stroke="url(#ringB)" stroke-width="34" stroke-linecap="round"
+        stroke-dasharray="792 1056" transform="rotate(-90 256 256)"/>
+<circle cx="256" cy="88" r="9" fill="#FFFFFF" fill-opacity="0.9"/>
+<g transform="translate(256 262) rotate(0) scale(0.56) translate(-256 -272)">
+  <use href="#paw" fill="#000" fill-opacity="0.45" filter="url(#blur12)" transform="translate(6 24)"/>
+  <use href="#paw" fill="#2A1E16" fill-opacity="0.25" filter="url(#blur4)" transform="translate(2 8)"/>
+  <use href="#paw" fill="#CFC5BC" transform="translate(0 7)"/>
+  <use href="#paw" fill="url(#bean-white)" filter="url(#puff)"/>
+  <g fill="url(#gloss)">
+<ellipse cx="222" cy="298" rx="30" ry="12" transform="rotate(-28 222 298)"/>
+<ellipse cx="118" cy="216" rx="10" ry="15" transform="rotate(-25 118 216)"/>
+<ellipse cx="195" cy="137" rx="11" ry="16" transform="rotate(-12 195 137)"/>
+<ellipse cx="291" cy="137" rx="11" ry="16" transform="rotate(12 291 137)"/>
+<ellipse cx="366" cy="212" rx="10" ry="15" transform="rotate(25 366 212)"/></g>
+</g>
+</svg>

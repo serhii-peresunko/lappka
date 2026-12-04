@@ -6,18 +6,29 @@ import { Alert, Platform, Pressable, StyleSheet, View, type TextInputInstance } 
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/components/ui/button';
 import { FormScreen } from '@/components/ui/form-screen';
+import { GoogleMark } from '@/components/ui/google-mark';
+import { PetTrio } from '@/components/ui/pet-trio';
+import { SymbolIcon } from '@/components/ui/symbol-icon';
 import { TextField } from '@/components/ui/text-field';
 import { Spacing } from '@/constants/theme';
 import { useI18n } from '@/i18n';
 import { useTheme } from '@/hooks/use-theme';
 import { AuthFailure } from '@/lib/auth';
 import type { StringKey } from '@/i18n/en';
+import { UI_ONLY } from '@/lib/ui-only';
 import { useSession, type AuthMethod } from '@/providers/session';
 
 type Mode = 'sign-up' | 'sign-in';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD = 8;
+
+// A one-tap sign-in for development. The developer puts their own test account in .env (never committed).
+// Read only under __DEV__, so a release build drops both values.
+const TEST_LOGIN =
+  __DEV__ && process.env.EXPO_PUBLIC_TEST_EMAIL && process.env.EXPO_PUBLIC_TEST_PASSWORD
+    ? { email: process.env.EXPO_PUBLIC_TEST_EMAIL, password: process.env.EXPO_PUBLIC_TEST_PASSWORD }
+    : null;
 
 /** One screen for everyone: sign in or create an account with Apple, Google or email. */
 export default function AuthScreen() {
@@ -31,6 +42,7 @@ export default function AuthScreen() {
   const [mode, setMode] = useState<Mode>(params.mode === 'sign-in' ? 'sign-in' : 'sign-up');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [pending, setPending] = useState<AuthMethod | null>(null);
 
@@ -47,10 +59,10 @@ export default function AuthScreen() {
       ? t('auth.errPasswordShort', { n: MIN_PASSWORD })
       : undefined;
 
-  async function run(method: AuthMethod, withEmail?: string, withPassword?: string) {
+  async function run(method: AuthMethod, withEmail?: string, withPassword?: string, signingUp = isSignUp) {
     setPending(method);
     try {
-      if (isSignUp) {
+      if (signingUp) {
         if ((await signUp(method, withEmail, withPassword)) === 'confirm') {
           Alert.alert(t('auth.confirmTitle'), t('auth.confirmBody', { email: withEmail ?? '' }));
           setMode('sign-in');
@@ -70,19 +82,24 @@ export default function AuthScreen() {
   }
 
   function submit() {
-    setSubmitted(true);
-    if (emailError || passwordError) return;
+    // In design mode there is nothing to check against, so the empty form goes through too.
+    if (!UI_ONLY) {
+      setSubmitted(true);
+      if (emailError || passwordError) return;
+    }
     run('email', email.trim(), password);
   }
 
   return (
     <FormScreen
+      logo
       bottom
+      art={<PetTrio />}
       onBack={() => router.back()}
-      title={isSignUp ? t('auth.titleSignUp') : t('auth.titleSignIn')}
-      subtitle={t('auth.subtitle')}>
+      title={isSignUp ? t('auth.titleSignUp') : t('auth.titleSignIn')}>
       <View style={styles.group}>
         <TextField
+          icon={{ ios: 'envelope.fill', material: 'mail' }}
           label={t('auth.email')}
           placeholder={t('auth.emailPlaceholder')}
           value={email}
@@ -97,12 +114,27 @@ export default function AuthScreen() {
         />
         <TextField
           ref={passwordRef}
+          icon={{ ios: 'lock.fill', material: 'lock' }}
+          trailing={
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t(showPassword ? 'auth.hidePassword' : 'auth.showPassword')}
+              hitSlop={12}
+              onPress={() => setShowPassword((value) => !value)}>
+              <SymbolIcon
+                ios={showPassword ? 'eye.slash' : 'eye'}
+                material={showPassword ? 'visibility_off' : 'visibility'}
+                color={theme.textSecondary}
+                size={22}
+              />
+            </Pressable>
+          }
           label={t('auth.password')}
           placeholder={isSignUp ? t('auth.passwordPlaceholderUp', { n: MIN_PASSWORD }) : t('auth.passwordPlaceholderIn')}
           value={password}
           onChangeText={setPassword}
           error={submitted ? passwordError : undefined}
-          secureTextEntry
+          secureTextEntry={!showPassword}
           autoCapitalize="none"
           autoCorrect={false}
           autoComplete={isSignUp ? 'new-password' : 'current-password'}
@@ -126,27 +158,35 @@ export default function AuthScreen() {
         <View style={[styles.line, { backgroundColor: theme.border }]} />
       </View>
 
-      <View style={styles.group}>
+      <View style={styles.providers}>
         {/* Sign in with Apple is iOS-first, so Android shows Google and email only. */}
         {Platform.OS !== 'android' && (
-          <Button
-            variant="dark"
-            title={isSignUp ? t('auth.appleUp') : t('auth.appleIn')}
-            icon={
-              <SymbolView name={{ ios: 'apple.logo' }} tintColor={theme.onPrimary} size={18} fallback={<View />} />
-            }
-            loading={pending === 'apple'}
-            disabled={pending !== null}
-            onPress={() => run('apple')}
-          />
+          <View style={styles.provider}>
+            <Button
+              // Apple's own button stays black, whatever the app's colours.
+              variant="black"
+              title="Apple"
+              accessibilityLabel={isSignUp ? t('auth.appleUp') : t('auth.appleIn')}
+              icon={
+                <SymbolView name={{ ios: 'apple.logo' }} tintColor="#FFFFFF" size={18} fallback={<View />} />
+              }
+              loading={pending === 'apple'}
+              disabled={pending !== null}
+              onPress={() => run('apple')}
+            />
+          </View>
         )}
-        <Button
-          variant="outline"
-          title={isSignUp ? t('auth.googleUp') : t('auth.googleIn')}
-          loading={pending === 'google'}
-          disabled={pending !== null}
-          onPress={() => run('google')}
-        />
+        <View style={styles.provider}>
+          <Button
+            variant="outline"
+            title="Google"
+            accessibilityLabel={isSignUp ? t('auth.googleUp') : t('auth.googleIn')}
+            icon={<GoogleMark size={18} />}
+            loading={pending === 'google'}
+            disabled={pending !== null}
+            onPress={() => run('google')}
+          />
+        </View>
       </View>
 
       <Pressable
@@ -163,6 +203,18 @@ export default function AuthScreen() {
           </ThemedText>
         </ThemedText>
       </Pressable>
+
+      {TEST_LOGIN ? (
+        <Pressable
+          accessibilityRole="button"
+          disabled={pending !== null}
+          onPress={() => run('email', TEST_LOGIN.email, TEST_LOGIN.password, false)}
+          style={styles.test}>
+          <ThemedText type="small" themeColor="textSecondary" style={styles.testText}>
+            {t('auth.testSignIn')}
+          </ThemedText>
+        </Pressable>
+      ) : null}
     </FormScreen>
   );
 }
@@ -174,8 +226,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   group: {
-    gap: Spacing.three,
+    gap: 12,
   },
+  providers: { flexDirection: 'row', gap: 12 },
+  provider: { flex: 1 },
+  test: { minHeight: 32, alignItems: 'center', justifyContent: 'center' },
+  testText: { textDecorationLine: 'underline' },
   divider: {
     flexDirection: 'row',
     alignItems: 'center',

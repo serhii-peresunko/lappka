@@ -115,8 +115,9 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   flex: { flex: 1 },
   scroll: { flexGrow: 1, paddingHorizontal: Spacing.three, paddingTop: Spacing.two, paddingBottom: TAB_BAR_SPACE },
-  content: { width: '100%', maxWidth: 460, alignSelf: 'center', gap: 16 },
-  events: { gap: 12 },
+  // Both stretch to the bottom, so an empty day's note can sit in the middle of what is left.
+  content: { flexGrow: 1, width: '100%', maxWidth: 460, alignSelf: 'center', gap: 16 },
+  events: { flexGrow: 1, gap: 12 },
   filters: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 4 },
   filterCard: { width: 56, height: 56, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center' },
   filterCardActive: { backgroundColor: '#000000' },

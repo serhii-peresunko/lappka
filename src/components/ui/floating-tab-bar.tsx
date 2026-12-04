@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CalendarIcon, HomeIcon, PlusIcon } from '@/components/ui/tab-icons';
-import { CARD_SHADOW, Colors, Radius, Spacing } from '@/constants/theme';
+import { CARD_SHADOW, MENU_EDGE, Colors, Radius, Spacing } from '@/constants/theme';
 import { useI18n } from '@/i18n';
 import type { StringKey } from '@/i18n/en';
 
@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
   // Absolute, so the page scrolls underneath it.
   wrap: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' },
   // 184 x 68 with the three centres 58 apart, as in the wireframe.
-  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', width: 184, height: 68, borderRadius: Radius.pill, backgroundColor: '#FFFFFF', ...CARD_SHADOW },
+  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', width: 184, height: 68, borderRadius: Radius.pill, backgroundColor: '#FFFFFF', ...MENU_EDGE, ...CARD_SHADOW },
   activeCircle: { position: 'absolute', width: 48, height: 48, borderRadius: Radius.pill, backgroundColor: MENU_ACTIVE },
   item: { width: 58, height: 52, alignItems: 'center', justifyContent: 'center' },
   add: { width: 48, height: 48, marginHorizontal: 5, borderRadius: Radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: MENU_INK },

@@ -1,133 +1,97 @@
-import { LinearGradient } from 'expo-linear-gradient';
-import { useFocusEffect, useRouter } from 'expo-router';
-import { setStatusBarStyle } from 'expo-status-bar';
-import { useCallback, useEffect } from 'react';
-import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import Animated, { Easing, FadeInDown, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import { useRouter } from 'expo-router';
+import { useState } from 'react';
+import { Image, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { FloatingReminder } from '@/components/floating-reminder';
 import { Button } from '@/components/ui/button';
-import { LogoMark } from '@/components/ui/logo-mark';
-import { Spacing } from '@/constants/theme';
+import { PawMark } from '@/components/ui/paw-mark';
+import { Brand, Fonts, Spacing } from '@/constants/theme';
 import { HANDWRITTEN_FONT } from '@/constants/typography';
-import { useRotatingColor } from '@/hooks/use-rotating-color';
 import { useI18n } from '@/i18n';
-import { kindKey } from '@/lib/event-kinds';
 
-/** The colour of the app's name. */
-const TITLE_COLOR = '#FFFFFF';
+// The size of the photo on the design's 402 pt wide screen. Smaller screens scale it down with its cards.
+const STAGE_WIDTH = 402;
+const STAGE_HEIGHT = 466;
+/** A card is centred in a box this wide, so its spot does not depend on how long its words are. */
+const CARD_BOX = 280;
+/** The cards are drawn this much bigger than in the first design. */
+const CARD_SIZE = 1.14;
 
-// Credit for the photo is in assets/images/CREDITS.md.
-const PHOTO = require('../../../assets/images/welcome-dog-color.jpg');
+// The sand and the cocoa of the app's icon.
+const TAGLINE_COLOR = '#F0B466';
+const NAME_COLOR = '#4A2D05';
 
-/** First screen: a full-screen photo, with the app's name, its paw and the two buttons at the bottom. */
+// The photo's white is tinted to the page's colour. Credit is in assets/images/CREDITS.md.
+const PHOTO = require('../../../assets/images/welcome-pets.png');
+
+/** Where each card's centre sits, as a share of the photo's width and height. */
+const CARDS = [
+  { id: 'grooming', icon: 'content_cut', tint: '#ECCFFF', title: 'kind.grooming', when: 'welcome.demoGrooming', x: 0.219, y: 0.516, tilt: -10, from: 'left', delay: 150 },
+  { id: 'vaccine', icon: 'vaccines', tint: '#E8F8E0', title: 'welcome.demoVaccineTitle', when: 'welcome.demoVaccine', x: 0.428, y: 0.776, tilt: 6, from: 'left', delay: 220 },
+  { id: 'medication', icon: 'medication', tint: '#FDF6CD', title: 'kind.medication', when: 'welcome.demoMedication', x: 0.808, y: 0.65, tilt: 11, from: 'right', delay: 290 },
+] as const;
+
+/** First screen: the app's name, a dog and a kitten with a few reminders around them, and the two buttons. */
 export default function WelcomeScreen() {
   const router = useRouter();
   const { t } = useI18n();
-  const { height } = useWindowDimensions();
-  const pawColor = useRotatingColor();
-  // The photo breathes: a slow zoom in and back out.
-  const zoom = useSharedValue(1);
-  useEffect(() => {
-    zoom.set(withRepeat(withTiming(1.1, { duration: 9000, easing: Easing.inOut(Easing.quad) }), -1, true));
-  }, [zoom]);
-  const zooming = useAnimatedStyle(() => ({ transform: [{ scale: zoom.get() }] }));
-  // White clock and battery over the photo, only while this screen is in front.
-  useFocusEffect(
-    useCallback(() => {
-      setStatusBarStyle('light');
-      return () => setStatusBarStyle('dark');
-    }, [])
-  );
+  const { width } = useWindowDimensions();
+  // The height left between the name and the buttons, known after the first layout.
+  const [room, setRoom] = useState(0);
+  const scale = Math.min(width / STAGE_WIDTH, room / STAGE_HEIGHT);
+  const stage = { width: STAGE_WIDTH * scale, height: STAGE_HEIGHT * scale };
   const go = (mode: 'sign-up' | 'sign-in') => router.push({ pathname: '/auth', params: { mode } });
 
   return (
-    <View style={styles.root}>
-      <Animated.Image source={PHOTO} style={[styles.photo, zooming]} resizeMode="cover" />
-      {/* Darkens the top and the bottom, so the white logo and text read on the photo. */}
-      <LinearGradient
-        pointerEvents="none"
-        colors={['rgba(0,0,0,0.45)', 'transparent', 'transparent', 'rgba(0,0,0,0.78)', 'rgba(0,0,0,0.97)']}
-        locations={[0, 0.22, 0.36, 0.66, 0.9]}
-        style={StyleSheet.absoluteFill}
-      />
-      {/* On and around the dog, clear of the eye: medication sits on the cheek. */}
-      <FloatingReminder
-        kind="vaccine"
-        title={t(kindKey('vaccine'))}
-        when={t('welcome.demoVaccine')}
-        tilt={-4}
-        size={0.94}
-        delay={500}
-        style={{ top: height * 0.2, right: 56 }}
-      />
-      <FloatingReminder
-        kind="grooming"
-        title={t(kindKey('grooming'))}
-        when={t('welcome.demoGrooming')}
-        tilt={4}
-        size={0.88}
-        delay={750}
-        style={{ top: height * 0.47, right: 44 }}
-      />
-      <FloatingReminder
-        kind="medication"
-        title={t(kindKey('medication'))}
-        when={t('welcome.demoMedication')}
-        tilt={-4}
-        size={0.74}
-        delay={1000}
-        style={{ top: height * 0.36, left: 44 }}
-      />
-      <SafeAreaView style={styles.safe}>
-        <View style={styles.bottom}>
-          <Animated.View entering={FadeInDown.delay(150).duration(600)} >
-            {/*
-              One Text per line, pulled together by a negative margin: a lineHeight tighter than the face's own
-              cuts the tops off tall letters on iOS. Plain Text, as ThemedText would swap the face.
-            */}
-            <View accessible accessibilityRole="header" accessibilityLabel={t('welcome.title').replace('\n', ' ')} style={styles.title}>
-              {t('welcome.title')
-                .split('\n')
-                .map((line, index) => (
-                  <View key={line} style={[styles.titleLine, index > 0 && styles.nextLine]}>
-                    <Text style={styles.headline}>{line}</Text>
-                    {/* The paw follows the first word's last letter like a doodle, in a new pastel on every visit
-                      (the sign-up button wears the same one). */}
-                    {index === 0 ? (
-                      <View style={styles.paw}>
-                        <LogoMark width={60} color={pawColor} />
-                      </View>
-                    ) : null}
-                  </View>
-                ))}
-            </View>
-          </Animated.View>
-          <Animated.View entering={FadeInDown.delay(350).duration(600)} style={styles.actions}>
-            <Button variant="onPhoto" title={t('welcome.signIn')} onPress={() => go('sign-in')} />
-            {/* The main action is solid, in the same pastel as the paw. */}
-            <Button variant="outline" fill={pawColor} title={t('welcome.signUp')} onPress={() => go('sign-up')} />
-          </Animated.View>
-        </View>
-      </SafeAreaView>
-    </View>
+    <SafeAreaView style={styles.root}>
+      <Animated.View entering={FadeInDown.duration(300)} style={styles.header}>
+        <Text allowFontScaling={false} accessibilityRole="header" style={styles.name}>
+          Lappka
+        </Text>
+        {/* Plain Text with no lineHeight: a tight one cuts the tops off this face's tall letters on iOS. */}
+        <Text allowFontScaling={false} style={styles.tagline}>
+          {t('welcome.title')}
+        </Text>
+      </Animated.View>
+
+      <View style={styles.middle} onLayout={(event) => setRoom(event.nativeEvent.layout.height)}>
+        {room > 0 ? (
+          <View style={stage}>
+            {/* Set a touch lower than the cards' frame, as in the design. */}
+            <Image source={PHOTO} style={[stage, { transform: [{ translateY: 4 * scale }] }]} resizeMode="contain" accessible={false} />
+            {CARDS.map((card) => (
+              <View key={card.id} pointerEvents="none" style={[styles.spot, { left: card.x * stage.width - CARD_BOX / 2, top: card.y * stage.height - 20 * scale }]}>
+                <FloatingReminder icon={card.icon} tint={card.tint} title={t(card.title)} when={t(card.when)} tilt={card.tilt} size={scale * CARD_SIZE} from={card.from} delay={card.delay} />
+              </View>
+            ))}
+          </View>
+        ) : null}
+      </View>
+
+      <Animated.View entering={FadeInDown.delay(100).duration(300)} style={styles.actions}>
+        <Button
+          variant="blackOutline"
+          title={t('welcome.signIn')}
+          icon={<PawMark width={20} color={Brand.ink} />}
+          onPress={() => go('sign-in')}
+        />
+        <Button variant="black" title={t('welcome.signUp')} onPress={() => go('sign-up')} />
+      </Animated.View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#000000' },
-  // A bundled image carries its own size, so the width and height must be set to fill the screen.
-  photo: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
-  safe: { flex: 1, justifyContent: 'flex-end', paddingHorizontal: Spacing.four },
-  bottom: { gap: Spacing.four, paddingBottom: Spacing.three },
-  // Set a little askew, like a note written by hand.
-  title: { alignSelf: 'flex-start', marginLeft: -6, transform: [{ rotate: '-4deg' }] },
-  // No lineHeight: each line keeps the face's full height. The side padding leaves room for the strokes' overhang.
-  headline: { color: TITLE_COLOR, fontFamily: HANDWRITTEN_FONT, fontSize: 100, paddingHorizontal: 10 },
-  titleLine: { flexDirection: 'row', alignItems: 'center' },
-  nextLine: { marginTop: -57 },
-  // Tipped, so it looks drawn by the same hand.
-  paw: { marginTop: -14, marginLeft: -2, transform: [{ rotate: '14deg' }] },
-  actions: { gap: 10 },
+  root: { flex: 1, backgroundColor: Brand.page },
+  // A fixed height: the photo's place below does not depend on how the two lines are set.
+  header: { height: 120, alignItems: 'center' },
+  // The name stands straight, in the system's rounded face (iOS); the handwritten line under it leans.
+  name: { color: NAME_COLOR, fontFamily: Fonts.rounded, fontSize: 40.5, fontWeight: '500', marginTop: 20 },
+  // The side padding leaves room for the strokes' overhang.
+  tagline: { color: TAGLINE_COLOR, fontFamily: HANDWRITTEN_FONT, fontSize: 44, paddingHorizontal: 10, marginTop: -13, transform: [{ translateX: -1 }, { rotate: '-6deg' }] },
+  middle: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  spot: { position: 'absolute', width: CARD_BOX, alignItems: 'center' },
+  actions: { gap: 6, paddingHorizontal: Spacing.three, paddingBottom: 22 },
 });

@@ -1,0 +1,71 @@
+<!-- lappka app icon, full-bleed 1024x1024 (iOS/Android apply their own rounded mask) -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 512 512" width="1024" height="1024">
+  <defs>
+    <!-- soft coral calendar header -->
+    <linearGradient id="header" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFB49C"/>
+      <stop offset="1" stop-color="#FF9476"/>
+    </linearGradient>
+    <linearGradient id="headerEdge" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E8735A" stop-opacity="0"/>
+      <stop offset="1" stop-color="#E8735A" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="headerCast" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#D9805F" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#D9805F" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="page" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFAF4"/>
+      <stop offset="1" stop-color="#FBEEE3"/>
+    </linearGradient>
+
+    <!-- coral clay paw -->
+    <linearGradient id="pawFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FF8D70"/>
+      <stop offset="1" stop-color="#EE6044"/>
+    </linearGradient>
+    <filter id="clay" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="10" result="b"/>
+      <feOffset in="b" dx="-6" dy="-12" result="o1"/>
+      <feComposite in="SourceAlpha" in2="o1" operator="arithmetic" k2="1" k3="-1" result="rimLow"/>
+      <feFlood flood-color="#B23C26" flood-opacity="0.55"/>
+      <feComposite in2="rimLow" operator="in" result="shade"/>
+      <feOffset in="b" dx="5" dy="10" result="o2"/>
+      <feComposite in="SourceAlpha" in2="o2" operator="arithmetic" k2="1" k3="-1" result="rimHigh"/>
+      <feFlood flood-color="#FFD9CC" flood-opacity="0.85"/>
+      <feComposite in2="rimHigh" operator="in" result="light"/>
+      <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="shade"/><feMergeNode in="light"/></feMerge>
+    </filter>
+    <filter id="pawShadow" x="-40%" y="-40%" width="180%" height="190%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="20"/>
+      <feOffset dy="24" result="o"/>
+      <feFlood flood-color="#B8492E" flood-opacity="0.3"/>
+      <feComposite in2="o" operator="in"/>
+    </filter>
+    <!-- paw: main pad + four toe beans -->
+    <g id="paw">
+      <path d="M256 262 C 300 262 322 300 346 334 C 370 368 372 410 338 424 C 306 438 284 420 256 420 C 228 420 206 438 174 424 C 140 410 142 368 166 334 C 190 300 212 262 256 262 Z"/>
+      <ellipse cx="132" cy="236" rx="34" ry="44" transform="rotate(-25 132 236)"/>
+      <ellipse cx="208" cy="160" rx="35" ry="47" transform="rotate(-12 208 160)"/>
+      <ellipse cx="304" cy="160" rx="35" ry="47" transform="rotate(12 304 160)"/>
+      <ellipse cx="380" cy="236" rx="34" ry="44" transform="rotate(25 380 236)"/>
+    </g>
+  </defs>
+
+  <!-- calendar page: cream with soft coral header and faint day grid -->
+  <g>
+      <rect width="512" height="512" fill="url(#page)"/>
+      <g stroke="#F3E4D6" stroke-width="3">
+        <path d="M64 206 V512 M160 206 V512 M256 206 V512 M352 206 V512 M448 206 V512"/>
+        <path d="M0 302 H512 M0 398 H512 M0 494 H512"/>
+      </g>
+      <rect width="512" height="206" fill="url(#header)"/>
+      <rect y="178" width="512" height="28" fill="url(#headerEdge)"/>
+      <rect y="206" width="512" height="22" fill="url(#headerCast)"/>
+  </g>
+
+  <g transform="translate(256 300) scale(0.86) translate(-256 -272)">
+    <use href="#paw" xlink:href="#paw" fill="#000" filter="url(#pawShadow)"/>
+    <use href="#paw" xlink:href="#paw" fill="url(#pawFill)" filter="url(#clay)"/>
+  </g>
+</svg>
