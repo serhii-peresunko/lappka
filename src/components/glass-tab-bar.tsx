@@ -10,6 +10,9 @@ import { useAddEvent } from '@/lib/add-event';
 /** Room a scrolling tab screen leaves at its end, so the last line can be scrolled above the menu. */
 export const TAB_BAR_SPACE = 88;
 
+/** Tabs left out of the menu for now. Their screens stay; empty this list to bring the icons back. */
+const HIDDEN = ['stats', 'profile'];
+
 type Props = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
 /** The bottom menu: a rounded pane of glass floating over the screen. "Add event" opens the sheet, not a tab. */
@@ -22,6 +25,7 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab }: Prop
     <View pointerEvents="box-none" style={[styles.place, { bottom: Math.max(insets.bottom, 12) }]}>
       <GlassView glassEffectStyle="regular" style={[styles.bar, !glass && styles.noGlass]}>
         {state.routes.map((route, index) => {
+          if (HIDDEN.includes(route.name)) return null;
           const selected = state.index === index;
           const title = descriptors[route.key].options.title ?? route.name;
           return (
@@ -47,7 +51,7 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab }: Prop
                     <TabIcon name="add" color="#FFFFFF" />
                   </View>
                 ) : (
-                  <TabIcon name={route.name as TabName} color={selected ? '#007AFF' : '#3C3C43'} />
+                  <TabIcon name={route.name as TabName} color={selected ? '#000000' : '#3C3C43'} />
                 )}
               </View>
             </Pressable>
@@ -66,6 +70,6 @@ const styles = StyleSheet.create({
   noGlass: { backgroundColor: 'rgba(255, 255, 255, 0.85)' },
   item: { alignItems: 'center', justifyContent: 'center' },
   circle: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
-  selected: { backgroundColor: '#FFFFFF' },
+  selected: { backgroundColor: '#D7D2B6' },
   add: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#000000', alignItems: 'center', justifyContent: 'center' },
 });
