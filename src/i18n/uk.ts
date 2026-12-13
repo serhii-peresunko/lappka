@@ -140,7 +140,7 @@ export const uk: Record<StringKey, string> = {
   'home.addAnotherPet': 'Додати ще одного',
   'notifications.title': 'Сповіщення',
   'notifications.empty': 'Поки немає сповіщень',
-  'notifications.hint': 'Тут зʼявлятимуться запрошення бути пет-батьком.',
+  'notifications.hint': 'Тут зʼявлятимуться повідомлення для вас, зокрема запрошення бути пет-батьком.',
   'home.addPet': 'Додати улюбленця',
   'home.addEvent': 'Додати подію',
   'petId.addVaccine': 'Додати',

@@ -138,7 +138,7 @@ export const en = {
   'home.addAnotherPet': 'Add another pet',
   'notifications.title': 'Notifications',
   'notifications.empty': 'No notifications yet',
-  'notifications.hint': 'Invitations to be a pet parent will appear here.',
+  'notifications.hint': 'Messages for you will appear here, including invitations to be a pet parent.',
   'home.addPet': 'Add a pet',
   'home.addEvent': 'Add event',
   'petId.addVaccine': 'Add',

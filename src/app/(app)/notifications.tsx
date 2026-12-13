@@ -5,8 +5,8 @@ import { Screen } from '@/components/plain';
 import { useI18n } from '@/i18n';
 
 /**
- * Messages for the owner from the app and other people, e.g. an invitation to be a pet parent. Not the event reminders:
- * those are the phone's own notifications. Nothing sends a message yet (sharing a pet is not built), so it is empty.
+ * Messages of any kind for the owner, from the app and from other people; an invitation to be a pet parent is one
+ * example. Event reminders are the phone's own notifications. Nothing sends a message yet, so the list is empty.
  */
 export default function NotificationsScreen() {
   const router = useRouter();
