@@ -37,6 +37,8 @@ export type Pet = {
   chipped: boolean;
   /** Identity confirmed (e.g. by a vet). A mock flag until there is a backend to set it. */
   verified: boolean;
+  /** Someone else created the pet and shared it with this user, who can disconnect it but not delete it. */
+  shared?: boolean;
 };
 
 export type EventKind = 'vet' | 'vaccine' | 'grooming' | 'medication' | 'training' | 'other';
@@ -90,7 +92,7 @@ export type SessionContextValue = {
   /** Adds a pet. With the date of its last vaccination, the next one is planned for a year later by the app. */
   savePet: (pet: Omit<Pet, 'id'>, lastVaccination?: string | null) => Promise<void>;
   setPetPhoto: (petId: string, uri: string | null) => Promise<void>;
-  /** Deletes a pet and its events. */
+  /** Deletes a pet and its events. A shared pet is only disconnected: it stays with its owner. */
   removePet: (petId: string) => Promise<void>;
   events: PetEvent[];
   addEvent: (event: Omit<PetEvent, 'id'>) => Promise<void>;
@@ -238,6 +240,8 @@ function ServerSessionProvider({ children }: PropsWithChildren) {
       const { userId: id, pets } = requireAccount();
       const pet = pets.find((item) => item.id === petId);
       if (!pet) return;
+      // Nothing is shared on the server yet; a shared pet must never go down the delete path.
+      if (pet.shared) throw new Error('Disconnecting a shared pet is not available yet');
       await api.deletePet(pet);
       patch(id, (current) => ({
         pets: current.pets.filter((item) => item.id !== petId),

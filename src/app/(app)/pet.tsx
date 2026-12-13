@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Image } from 'react-native';
+import { Alert, Image } from 'react-native';
 
 import { Button, Text } from '@/components/text';
 import { Screen } from '@/components/plain';
@@ -17,11 +17,13 @@ import { useSession } from '@/providers/session';
 export default function PetScreen() {
   const router = useRouter();
   const { t, lang } = useI18n();
-  const { session, events, setPetPhoto } = useSession();
+  const { session, events, setPetPhoto, removePet } = useSession();
   const openEvent = useEventActions();
   const upload = useTask();
+  const removal = useTask();
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const pet = session?.pets.find((item) => item.id === id) ?? session?.pets[0];
+  // With an id, only that pet: once it is deleted the screen must not switch to the other one while closing.
+  const pet = id ? session?.pets.find((item) => item.id === id) : session?.pets[0];
   if (!pet) return null;
 
   const vaccine = lastVaccination(events.filter((event) => event.petId === pet.id));
@@ -29,6 +31,20 @@ export default function PetScreen() {
     const uri = await pickPetPhoto();
     if (uri) await upload.run(() => setPetPhoto(pet.id, uri));
   };
+
+  // The creator deletes the pet for good; someone it was shared with can only disconnect it.
+  const action = pet.shared ? 'leave' : 'delete';
+  const askRemove = () =>
+    Alert.alert(t(`petMenu.${action}Title` as const), t(`petMenu.${action}Message` as const), [
+      { text: t('petMenu.cancel'), style: 'cancel' },
+      {
+        text: t(`petMenu.${action}` as const),
+        style: 'destructive',
+        onPress: async () => {
+          if (await removal.run(() => removePet(pet.id))) router.back();
+        },
+      },
+    ]);
 
   return (
     <Screen>
@@ -45,6 +61,7 @@ export default function PetScreen() {
       <Text>{`${t('petProfile.chip')}: ${t(pet.chipped ? 'petId.chipped' : 'petId.notChipped')}`}</Text>
       {pet.instagram ? <Text>{`${t('petId.instagram')}: @${pet.instagram}`}</Text> : null}
       {pet.bio ? <Text>{`${t('petId.about')}: ${pet.bio}`}</Text> : null}
+      <Button title={t(`petMenu.${action}` as const)} disabled={removal.pending} onPress={askRemove} />
     </Screen>
   );
 }

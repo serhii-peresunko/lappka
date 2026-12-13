@@ -41,10 +41,7 @@ export default function HomeScreen() {
     <Screen underMenu>
       <Text>{session?.ownerName}</Text>
       <Text>{session?.email}</Text>
-      <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 16 }}>
-        <Button title={t('notifications.title')} onPress={() => router.push('/notifications')} />
-        <Button title={t('settings.title')} onPress={() => router.push('/profile')} />
-      </View>
+      <Button title={t('notifications.title')} onPress={() => router.push('/notifications')} />
 
       {pets.length > 0 ? (
         <>
@@ -62,7 +59,7 @@ export default function HomeScreen() {
                 />
                 <Button title={t(pet.photo ? 'pet.changePhoto' : 'pet.addPhoto')} disabled={task.pending} onPress={() => changePhoto(pet.id)} />
                 <Button title={t('petMenu.addCoOwner')} onPress={() => Alert.alert(t('petMenu.addCoOwner'), t('petMenu.coOwnerSoon'), [{ text: t('petMenu.ok') }])} />
-                <Button title={t('petMenu.delete')} onPress={() => askDeletePet(pet.id)} />
+                {pet.shared ? null : <Button title={t('petMenu.delete')} onPress={() => askDeletePet(pet.id)} />}
               </View>
             );
           })}

@@ -6,7 +6,7 @@ import { Screen } from '@/components/plain';
 import { useI18n } from '@/i18n';
 import { useSession } from '@/providers/session';
 
-/** The profile screen: the owner, the pets, and the settings. */
+/** The settings tab: the owner, the pets, and the settings. */
 export default function ProfileScreen() {
   const router = useRouter();
   const { session, signOut } = useSession();
@@ -18,13 +18,13 @@ export default function ProfileScreen() {
     ]);
 
   return (
-    <Screen>
-      <Button title={t('back')} onPress={() => router.back()} />
-      <Text accessibilityRole="header">{t('profile.title')}</Text>
+    <Screen underMenu>
+      <Text accessibilityRole="header">{t('settings.title')}</Text>
       <Text>{session?.ownerName}</Text>
       <Text>{session?.email}</Text>
+      {session?.pets.length ? <Text accessibilityRole="header">{t('profile.myPets')}</Text> : null}
       {session?.pets.map((pet) => (
-        <Button key={pet.id} title={`${t('profile.myPet')}: ${pet.name}`} onPress={() => router.push({ pathname: '/pet', params: { id: pet.id } })} />
+        <Button key={pet.id} title={pet.name} onPress={() => router.push({ pathname: '/pet', params: { id: pet.id } })} />
       ))}
       <Text>{`${t('settings.signedInWith')}: ${session ? t(`method.${session.method}` as const) : ''}`}</Text>
       <Text>{t('settings.language')}</Text>

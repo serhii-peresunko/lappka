@@ -61,7 +61,7 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab }: Prop
 const styles = StyleSheet.create({
   // Only as wide as its icons, in the middle of the screen.
   place: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
-  bar: { flexDirection: 'row', borderRadius: 32, padding: 6, gap: 12 },
+  bar: { flexDirection: 'row', borderRadius: 32, padding: 6, gap: 8 },
   // Android and iOS before 26 have no glass: a see-through white stands in.
   noGlass: { backgroundColor: 'rgba(255, 255, 255, 0.85)' },
   item: { alignItems: 'center', justifyContent: 'center' },
