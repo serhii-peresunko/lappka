@@ -9,6 +9,6 @@ export function yearLater(iso: string) {
 }
 
 /** The vaccination the owner named when adding the pet: an ordinary event in the calendar. */
-export function lastVaccinationEvent(date: string): Omit<PetEvent, 'id'> {
-  return { kind: 'vaccine', description: '', date, time: null, repeat: null, reminder: null };
+export function lastVaccinationEvent(petId: string, date: string): Omit<PetEvent, 'id'> {
+  return { petId, kind: 'vaccine', description: '', date, time: null, repeat: null, reminder: null };
 }

@@ -6,7 +6,7 @@ import type { EventKind, Pet, PetEvent, PetSex, PetType, Repeat } from '@/provid
 const BUCKET = 'pet-photos';
 const PHOTO_LINK_SECONDS = 60 * 60 * 24 * 7;
 const PET_COLUMNS = 'id, type, name, sex, birth_date, approx_age_months, breed, bio, instagram, country, photo_path, chipped, verified';
-const EVENT_COLUMNS = 'id, kind, description, date, time, repeat_every, repeat_unit, reminder_minutes';
+const EVENT_COLUMNS = 'id, pet_id, kind, description, date, time, repeat_every, repeat_unit, reminder_minutes';
 
 type PetRow = {
   id: string;
@@ -26,6 +26,7 @@ type PetRow = {
 
 type EventRow = {
   id: string;
+  pet_id: string;
   kind: EventKind;
   description: string;
   date: string;
@@ -35,8 +36,8 @@ type EventRow = {
   reminder_minutes: number | null;
 };
 
-/** A pet as stored: the app's Pet plus the ids needed to change it. */
-export type StoredPet = Pet & { id: string; photoPath: string | null };
+/** A pet as stored: the app's Pet plus where its photo lives. */
+export type StoredPet = Pet & { photoPath: string | null };
 
 async function photoLink(path: string | null) {
   if (!path) return null;
@@ -66,6 +67,7 @@ async function toPet(row: PetRow): Promise<StoredPet> {
 
 const toEvent = (row: EventRow): PetEvent => ({
   id: row.id,
+  petId: row.pet_id,
   kind: row.kind,
   description: row.description,
   date: row.date,
@@ -76,6 +78,7 @@ const toEvent = (row: EventRow): PetEvent => ({
 });
 
 const eventFields = (event: Omit<PetEvent, 'id'>) => ({
+  pet_id: event.petId,
   kind: event.kind,
   description: event.description,
   date: event.date,
@@ -86,16 +89,16 @@ const eventFields = (event: Omit<PetEvent, 'id'>) => ({
 });
 
 export async function loadAccount(userId: string) {
-  const [profile, pet, events] = await Promise.all([
+  const [profile, pets, events] = await Promise.all([
     supabase.from('profiles').select('name').eq('id', userId).maybeSingle(),
-    supabase.from('pets').select(PET_COLUMNS).maybeSingle(),
+    supabase.from('pets').select(PET_COLUMNS).order('created_at'),
     supabase.from('events').select(EVENT_COLUMNS).order('date').order('time'),
   ]);
-  const error = profile.error ?? pet.error ?? events.error;
+  const error = profile.error ?? pets.error ?? events.error;
   if (error) throw error;
   return {
     ownerName: (profile.data?.name as string | undefined) ?? '',
-    pet: pet.data ? await toPet(pet.data as PetRow) : null,
+    pets: await Promise.all((pets.data as PetRow[]).map(toPet)),
     events: (events.data as EventRow[]).map(toEvent),
   };
 }
@@ -123,7 +126,7 @@ async function removePhoto(path: string | null) {
   if (path) await supabase.storage.from(BUCKET).remove([path]);
 }
 
-export async function createPet(userId: string, pet: Pet) {
+export async function createPet(userId: string, pet: Omit<Pet, 'id'>) {
   const photoPath = pet.photo ? await uploadPhoto(userId, pet.photo) : null;
   const { data, error } = await supabase
     .from('pets')
@@ -167,10 +170,10 @@ export async function deletePet(pet: StoredPet) {
   await removePhoto(pet.photoPath);
 }
 
-export async function createEvent(petId: string, event: Omit<PetEvent, 'id'>) {
+export async function createEvent(event: Omit<PetEvent, 'id'>) {
   const { data, error } = await supabase
     .from('events')
-    .insert({ pet_id: petId, ...eventFields(event) })
+    .insert(eventFields(event))
     .select(EVENT_COLUMNS)
     .single();
   if (error) throw error;

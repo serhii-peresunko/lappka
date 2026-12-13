@@ -1,22 +1,24 @@
 import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
+import { Button, Text } from 'react-native';
 
-import { EventTimeline, groupByDay } from '@/components/event-timeline';
-import { FormScreen } from '@/components/ui/form-screen';
+import { EventList, Screen } from '@/components/plain';
 import { useI18n } from '@/i18n';
 import { upcomingEvents } from '@/lib/repeat';
 import { useSession } from '@/providers/session';
 
-/** All planned events on a screen of their own (the "All" button next to "Planned events" opens it). */
+/** All planned events on a screen of their own. */
 export default function EventsScreen() {
   const router = useRouter();
   const { t } = useI18n();
   const { events } = useSession();
-  const groups = useMemo(() => groupByDay(upcomingEvents(events)), [events]);
+  const upcoming = useMemo(() => upcomingEvents(events), [events]);
 
   return (
-    <FormScreen title={t('home.comingUp')} onBack={() => router.back()}>
-      <EventTimeline groups={groups} withDate />
-    </FormScreen>
+    <Screen>
+      <Button title={t('back')} onPress={() => router.back()} />
+      <Text accessibilityRole="header">{t('home.comingUp')}</Text>
+      <EventList events={upcoming} />
+    </Screen>
   );
 }

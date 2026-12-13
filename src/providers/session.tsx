@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 
 import { lastVaccinationEvent } from '@/lib/vaccination';
 import * as api from '@/lib/api';
+import { MAX_PETS } from '@/lib/pets';
 import { signInWithEmail, signInWithProvider, signUpWithEmail, type AuthMethod } from '@/lib/auth';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { UI_ONLY } from '@/lib/ui-only';
@@ -15,6 +16,7 @@ export type PetType = 'dog' | 'cat';
 export type PetSex = 'male' | 'female';
 
 export type Pet = {
+  id: string;
   /** Dogs and cats for now; more pet types are planned. */
   type: PetType;
   name: string;
@@ -37,13 +39,15 @@ export type Pet = {
   verified: boolean;
 };
 
-export type EventKind = 'vet' | 'vaccine' | 'grooming' | 'medication' | 'other';
+export type EventKind = 'vet' | 'vaccine' | 'grooming' | 'medication' | 'training' | 'other';
 
 /** How often an event comes back: every `every` days / weeks / months / years. */
 export type Repeat = { every: number; unit: 'day' | 'week' | 'month' | 'year' };
 
 export type PetEvent = {
   id: string;
+  /** Which pet the event is for. */
+  petId: string;
   /** Optional note about the event; may be empty. */
   description: string;
   kind: EventKind;
@@ -62,7 +66,8 @@ export type Session = {
   method: AuthMethod;
   email: string;
   ownerName: string;
-  pet: Pet | null;
+  /** In the order they were added; at most MAX_PETS. */
+  pets: Pet[];
 };
 
 /** loading: restoring the saved sign-in or fetching the account. error: signed in, but the account could not be read. */
@@ -71,9 +76,6 @@ export type SessionStatus = 'loading' | 'ready' | 'error';
 export type SessionContextValue = {
   status: SessionStatus;
   session: Session | null;
-  /** The pet type picked in the first pet step, before the details are saved. */
-  draftPetType: PetType | null;
-  setDraftPetType: (type: PetType | null) => void;
   /** Signs in to an existing account. Throws AuthFailure. */
   signIn: (method: AuthMethod, email?: string, password?: string) => Promise<void>;
   /** Creates an account. 'confirm' means the user has to confirm their email first. Throws AuthFailure. */
@@ -83,11 +85,11 @@ export type SessionContextValue = {
   reload: () => void;
   // Everything below is saved on the server first; the app changes only when that worked, and throws if not.
   saveOwnerName: (name: string) => Promise<void>;
-  /** Saves the pet. With the date of its last vaccination, the next one is planned for a year later by the app. */
-  savePet: (pet: Pet, lastVaccination?: string | null) => Promise<void>;
-  setPetPhoto: (uri: string | null) => Promise<void>;
-  /** Deletes the pet and its events; the app then asks for a new pet (onboarding). */
-  removePet: () => Promise<void>;
+  /** Adds a pet. With the date of its last vaccination, the next one is planned for a year later by the app. */
+  savePet: (pet: Omit<Pet, 'id'>, lastVaccination?: string | null) => Promise<void>;
+  setPetPhoto: (petId: string, uri: string | null) => Promise<void>;
+  /** Deletes a pet and its events. */
+  removePet: (petId: string) => Promise<void>;
   events: PetEvent[];
   addEvent: (event: Omit<PetEvent, 'id'>) => Promise<void>;
   /** Changes an event. A repeating event is changed as a whole (all its repeats). */
@@ -102,7 +104,7 @@ type Account = {
   /** Whose data this is; compared with the signed-in user so one account never shows another's data. */
   userId: string;
   ownerName: string;
-  pet: api.StoredPet | null;
+  pets: api.StoredPet[];
   events: PetEvent[];
 };
 
@@ -117,7 +119,6 @@ function ServerSessionProvider({ children }: PropsWithChildren) {
   const [account, setAccount] = useState<Account | null>(null);
   const [failedFor, setFailedFor] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
-  const [draftPetType, setDraftPetType] = useState<PetType | null>(null);
 
   useEffect(() => {
     if (!isSupabaseConfigured) return;
@@ -127,7 +128,6 @@ function ServerSessionProvider({ children }: PropsWithChildren) {
       if (event === 'SIGNED_OUT') {
         setAccount(null);
         setFailedFor(null);
-        setDraftPetType(null);
       }
     });
     return () => data.subscription.unsubscribe();
@@ -156,7 +156,7 @@ function ServerSessionProvider({ children }: PropsWithChildren) {
   const status: SessionStatus = user === undefined ? 'loading' : !user || mine ? 'ready' : failedFor === user.id ? 'error' : 'loading';
 
   const session = useMemo<Session | null>(
-    () => (user && mine ? { method: methodOf(user), email: user.email ?? '', ownerName: mine.ownerName, pet: mine.pet } : null),
+    () => (user && mine ? { method: methodOf(user), email: user.email ?? '', ownerName: mine.ownerName, pets: mine.pets } : null),
     [user, mine]
   );
   const events = useMemo(() => mine?.events ?? [], [mine]);
@@ -202,15 +202,16 @@ function ServerSessionProvider({ children }: PropsWithChildren) {
   );
 
   const savePet = useCallback(
-    async (pet: Pet, lastVaccination?: string | null) => {
-      const { userId: id } = requireAccount();
+    async (pet: Omit<Pet, 'id'>, lastVaccination?: string | null) => {
+      const { userId: id, pets } = requireAccount();
+      if (pets.length >= MAX_PETS) throw new Error('Pet limit reached');
       const saved = await api.createPet(id, pet);
-      patch(id, () => ({ pet: saved }));
+      patch(id, (current) => ({ pets: [...current.pets, saved] }));
       if (!lastVaccination) return;
       // The pet is saved; a failure here only means the vaccination is missing from the calendar, and it can be added by hand.
       try {
         const added: PetEvent[] = [];
-        added.push(await api.createEvent(saved.id, lastVaccinationEvent(lastVaccination)));
+        added.push(await api.createEvent(lastVaccinationEvent(saved.id, lastVaccination)));
         patch(id, (current) => ({ events: [...current.events, ...added] }));
       } catch (error) {
         console.warn('Could not add the vaccination', error);
@@ -220,28 +221,34 @@ function ServerSessionProvider({ children }: PropsWithChildren) {
   );
 
   const setPetPhoto = useCallback(
-    async (uri: string | null) => {
-      const { userId: id, pet } = requireAccount();
+    async (petId: string, uri: string | null) => {
+      const { userId: id, pets } = requireAccount();
+      const pet = pets.find((item) => item.id === petId);
       if (!pet) return;
       const saved = await api.replacePetPhoto(id, pet, uri);
-      patch(id, () => ({ pet: saved }));
+      patch(id, (current) => ({ pets: current.pets.map((item) => (item.id === petId ? saved : item)) }));
     },
     [requireAccount, patch]
   );
 
-  const removePet = useCallback(async () => {
-    const { userId: id, pet } = requireAccount();
-    if (!pet) return;
-    await api.deletePet(pet);
-    setDraftPetType(null);
-    patch(id, () => ({ pet: null, events: [] }));
-  }, [requireAccount, patch]);
+  const removePet = useCallback(
+    async (petId: string) => {
+      const { userId: id, pets } = requireAccount();
+      const pet = pets.find((item) => item.id === petId);
+      if (!pet) return;
+      await api.deletePet(pet);
+      patch(id, (current) => ({
+        pets: current.pets.filter((item) => item.id !== petId),
+        events: current.events.filter((item) => item.petId !== petId),
+      }));
+    },
+    [requireAccount, patch]
+  );
 
   const addEvent = useCallback(
     async (event: Omit<PetEvent, 'id'>) => {
-      const { userId: id, pet } = requireAccount();
-      if (!pet) throw new Error('No pet');
-      const saved = await api.createEvent(pet.id, event);
+      const { userId: id } = requireAccount();
+      const saved = await api.createEvent(event);
       patch(id, (current) => ({ events: [...current.events, saved] }));
     },
     [requireAccount, patch]
@@ -266,8 +273,8 @@ function ServerSessionProvider({ children }: PropsWithChildren) {
   );
 
   const value = useMemo(
-    () => ({ status, session, draftPetType, setDraftPetType, signIn, signUp, signOut, reload, saveOwnerName, savePet, setPetPhoto, removePet, events, addEvent, updateEvent, removeEvent }),
-    [status, session, draftPetType, signIn, signUp, signOut, reload, saveOwnerName, savePet, setPetPhoto, removePet, events, addEvent, updateEvent, removeEvent]
+    () => ({ status, session, signIn, signUp, signOut, reload, saveOwnerName, savePet, setPetPhoto, removePet, events, addEvent, updateEvent, removeEvent }),
+    [status, session, signIn, signUp, signOut, reload, saveOwnerName, savePet, setPetPhoto, removePet, events, addEvent, updateEvent, removeEvent]
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

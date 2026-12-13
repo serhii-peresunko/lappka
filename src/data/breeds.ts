@@ -1,118 +1,81 @@
-import type { CatEars } from '@/components/ui/cat-line-art';
-import type { DogEars } from '@/components/ui/dog-line-art';
 import type { PetType } from '@/providers/session';
 
 export const MIXED_BREED = 'Mixed breed';
 
-/** Coat colors used by the breed icons. */
-const COAT = {
-  cream: '#EFEFEF',
-  golden: '#C9C9C9',
-  red: '#9A9A9A',
-  brown: '#7A7A7A',
-  chocolate: '#4A4A4A',
-  black: '#2B2B2B',
-  white: '#FFFFFF',
-  gray: '#BDBDBD',
-  blue: '#A5A5A5',
-  sand: '#DADADA',
-  fawn: '#B0B0B0',
-  tabby: '#8C8C8C',
-} as const;
-
-export type Breed<E> = { name: string; coat: string; ears: E };
-
-const dog = (name: string, coat: string, ears: DogEars): Breed<DogEars> => ({ name, coat, ears });
-const cat = (name: string, coat: string, ears: CatEars): Breed<CatEars> => ({ name, coat, ears });
-
-const DOGS: Breed<DogEars>[] = [
-  dog('Cocker Spaniel', COAT.golden, 'floppy'),
-  dog('Labrador Retriever', COAT.sand, 'floppy'),
-  dog('Golden Retriever', COAT.golden, 'floppy'),
-  dog('German Shepherd', COAT.brown, 'pointy'),
-  dog('Corgi (Pembroke)', COAT.red, 'pointy'),
-  dog('Corgi (Cardigan)', COAT.fawn, 'pointy'),
-  dog('French Bulldog', COAT.fawn, 'pointy'),
-  dog('English Bulldog', COAT.cream, 'round'),
-  dog('Poodle', COAT.white, 'round'),
-  dog('Beagle', COAT.brown, 'floppy'),
-  dog('Rottweiler', COAT.black, 'floppy'),
-  dog('Dachshund', COAT.chocolate, 'floppy'),
-  dog('Yorkshire Terrier', COAT.blue, 'pointy'),
-  dog('Boxer', COAT.fawn, 'round'),
-  dog('Siberian Husky', COAT.gray, 'pointy'),
-  dog('Chihuahua', COAT.cream, 'pointy'),
-  dog('Shih Tzu', COAT.cream, 'floppy'),
-  dog('Pomeranian', COAT.red, 'round'),
-  dog('Border Collie', COAT.black, 'floppy'),
-  dog('Australian Shepherd', COAT.blue, 'floppy'),
-  dog('Cavalier King Charles Spaniel', COAT.red, 'floppy'),
-  dog('Maltese', COAT.white, 'floppy'),
-  dog('Jack Russell Terrier', COAT.white, 'floppy'),
-  dog('Dobermann', COAT.black, 'pointy'),
-  dog('Great Dane', COAT.gray, 'floppy'),
-  dog('Saint Bernard', COAT.red, 'floppy'),
-  dog('Alaskan Malamute', COAT.gray, 'round'),
-  dog('Akita Inu', COAT.red, 'pointy'),
-  dog('Shiba Inu', COAT.red, 'pointy'),
-  dog('Samoyed', COAT.white, 'round'),
-  dog('Pug', COAT.fawn, 'floppy'),
-  dog('Bernese Mountain Dog', COAT.black, 'floppy'),
-  dog('West Highland White Terrier', COAT.white, 'pointy'),
-  dog('Staffordshire Bull Terrier', COAT.fawn, 'round'),
-  dog('Basset Hound', COAT.brown, 'floppy'),
-  dog('Dalmatian', COAT.white, 'floppy'),
-  dog('Papillon', COAT.white, 'pointy'),
-  dog('Schnauzer', COAT.gray, 'pointy'),
-  dog('Chow Chow', COAT.red, 'round'),
-  dog('Newfoundland', COAT.black, 'floppy'),
-  dog('Caucasian Shepherd', COAT.sand, 'floppy'),
-  dog('Belgian Malinois', COAT.fawn, 'pointy'),
-  dog('Greyhound', COAT.gray, 'pointy'),
+const DOGS: string[] = [
+  'Cocker Spaniel',
+  'Labrador Retriever',
+  'Golden Retriever',
+  'German Shepherd',
+  'Corgi (Pembroke)',
+  'Corgi (Cardigan)',
+  'French Bulldog',
+  'English Bulldog',
+  'Poodle',
+  'Beagle',
+  'Rottweiler',
+  'Dachshund',
+  'Yorkshire Terrier',
+  'Boxer',
+  'Siberian Husky',
+  'Chihuahua',
+  'Shih Tzu',
+  'Pomeranian',
+  'Border Collie',
+  'Australian Shepherd',
+  'Cavalier King Charles Spaniel',
+  'Maltese',
+  'Jack Russell Terrier',
+  'Dobermann',
+  'Great Dane',
+  'Saint Bernard',
+  'Alaskan Malamute',
+  'Akita Inu',
+  'Shiba Inu',
+  'Samoyed',
+  'Pug',
+  'Bernese Mountain Dog',
+  'West Highland White Terrier',
+  'Staffordshire Bull Terrier',
+  'Basset Hound',
+  'Dalmatian',
+  'Papillon',
+  'Schnauzer',
+  'Chow Chow',
+  'Newfoundland',
+  'Caucasian Shepherd',
+  'Belgian Malinois',
+  'Greyhound',
 ];
 
-const CATS: Breed<CatEars>[] = [
-  cat('British Shorthair', COAT.blue, 'pointy'),
-  cat('Maine Coon', COAT.tabby, 'big'),
-  cat('Scottish Fold', COAT.gray, 'fold'),
-  cat('Siamese', COAT.cream, 'big'),
-  cat('Persian', COAT.cream, 'fold'),
-  cat('Bengal', COAT.golden, 'pointy'),
-  cat('Ragdoll', COAT.white, 'pointy'),
-  cat('Sphynx', '#E2E2E2', 'big'),
-  cat('Russian Blue', COAT.blue, 'pointy'),
-  cat('Abyssinian', COAT.red, 'big'),
-  cat('Norwegian Forest Cat', COAT.tabby, 'big'),
-  cat('Siberian', COAT.gray, 'pointy'),
-  cat('Birman', COAT.cream, 'pointy'),
-  cat('American Shorthair', COAT.gray, 'pointy'),
-  cat('Oriental Shorthair', COAT.chocolate, 'big'),
-  cat('Burmese', COAT.chocolate, 'pointy'),
-  cat('Devon Rex', COAT.gray, 'big'),
-  cat('Cornish Rex', COAT.white, 'big'),
-  cat('Exotic Shorthair', COAT.sand, 'fold'),
-  cat('Turkish Angora', COAT.white, 'pointy'),
-  cat('Domestic shorthair', COAT.tabby, 'pointy'),
-  cat('Domestic longhair', COAT.red, 'pointy'),
+const CATS: string[] = [
+  'British Shorthair',
+  'Maine Coon',
+  'Scottish Fold',
+  'Siamese',
+  'Persian',
+  'Bengal',
+  'Ragdoll',
+  'Sphynx',
+  'Russian Blue',
+  'Abyssinian',
+  'Norwegian Forest Cat',
+  'Siberian',
+  'Birman',
+  'American Shorthair',
+  'Oriental Shorthair',
+  'Burmese',
+  'Devon Rex',
+  'Cornish Rex',
+  'Exotic Shorthair',
+  'Turkish Angora',
+  'Domestic shorthair',
+  'Domestic longhair',
 ];
-
-export type BreedEntry = { name: string; coat: string; ears: DogEars | CatEars };
-
-const MIXED: Record<PetType, BreedEntry> = {
-  dog: { name: MIXED_BREED, coat: '#D0D0D0', ears: 'floppy' },
-  cat: { name: MIXED_BREED, coat: '#D0D0D0', ears: 'pointy' },
-};
 
 /** Breeds for a pet type: "Mixed breed" first, then A to Z. */
-export function breedsFor(type: PetType): BreedEntry[] {
-  const list: BreedEntry[] = type === 'cat' ? CATS : DOGS;
-  return [MIXED[type], ...[...list].sort((a, b) => a.name.localeCompare(b.name))];
-}
-
-/** Icon data for a breed name; unknown (typed-in) breeds get a neutral look. */
-export function breedLook(type: PetType, name: string): Pick<BreedEntry, 'coat' | 'ears'> {
-  const found = breedsFor(type).find((entry) => entry.name.toLowerCase() === name.trim().toLowerCase());
-  return found ?? MIXED[type];
+export function breedsFor(type: PetType): string[] {
+  return [MIXED_BREED, ...[...(type === 'cat' ? CATS : DOGS)].sort((x, y) => x.localeCompare(y))];
 }
 
 /** Ukrainian names for the built-in breeds; anything else (a typed-in breed) is shown as typed. */

@@ -3,11 +3,12 @@ import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import { toIso } from '@/lib/dates';
+import { doneKey } from '@/lib/done-events';
 import { kindKey } from '@/lib/event-kinds';
 import { expandEvents, lastVaccination, upcomingEvents } from '@/lib/repeat';
 import { yearLater } from '@/lib/vaccination';
 import type { TFunction } from '@/i18n';
-import type { PetEvent } from '@/providers/session';
+import type { Pet, PetEvent } from '@/providers/session';
 
 /** iOS keeps at most 64 scheduled notifications, so only the soonest ones are planned and the rest wait. */
 const MAX_SCHEDULED = 50;
@@ -52,16 +53,19 @@ function fireDate(event: PetEvent) {
 let queue: Promise<void> = Promise.resolve();
 
 /** Replaces every planned reminder with the ones the events ask for (the soonest few, repeats included). */
-export function syncReminders(events: PetEvent[], petName: string, t: TFunction, locale: string) {
-  queue = queue.then(() => run(events, petName, t, locale)).catch(() => undefined);
+export function syncReminders(events: PetEvent[], done: ReadonlySet<string>, pets: Pet[], t: TFunction, locale: string) {
+  queue = queue.then(() => run(events, done, pets, t, locale)).catch(() => undefined);
   return queue;
 }
 
-async function run(events: PetEvent[], petName: string, t: TFunction, locale: string) {
+async function run(events: PetEvent[], done: ReadonlySet<string>, pets: Pet[], t: TFunction, locale: string) {
   if (!(await Notifications.getPermissionsAsync()).granted) return;
   await Notifications.cancelAllScheduledNotificationsAsync();
 
-  await planVaccineReminder(events, petName, t, locale);
+  // Each pet has its own yearly vaccination.
+  for (const pet of pets) {
+    await planVaccineReminder(events.filter((event) => event.petId === pet.id), pet.name, t, locale);
+  }
 
   const wanted = events.filter((event) => event.reminder != null);
   if (!wanted.length) return;
@@ -71,12 +75,14 @@ async function run(events: PetEvent[], petName: string, t: TFunction, locale: st
   end.setDate(end.getDate() + HORIZON_DAYS);
   // The reminder can fall a day or more before the event, so look a little past today on both sides.
   const upcoming = expandEvents(wanted, today, toIso(end))
+    .filter((event) => !done.has(doneKey(event)))
     .map((event) => ({ event, at: fireDate(event) }))
     .filter(({ at }) => at.getTime() > Date.now())
     .sort((a, b) => a.at.getTime() - b.at.getTime())
     .slice(0, MAX_SCHEDULED);
 
   for (const { event, at } of upcoming) {
+    const petName = pets.find((pet) => pet.id === event.petId)?.name;
     const day = new Date(`${event.date}T12:00:00`).toLocaleDateString(locale, { day: 'numeric', month: 'long' });
     const when = event.time ? t('reminder.bodyAt', { date: day, time: event.time }) : t('reminder.bodyAllDay', { date: day });
     await Notifications.scheduleNotificationAsync({
