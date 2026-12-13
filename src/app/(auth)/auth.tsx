@@ -1,7 +1,8 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Alert, Button, Platform, Text, type TextInputInstance } from 'react-native';
+import { Alert, Platform, type TextInputInstance } from 'react-native';
 
+import { Button, Text } from '@/components/text';
 import { Field, Screen } from '@/components/plain';
 import { useI18n } from '@/i18n';
 import { AuthFailure } from '@/lib/auth';

@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Button, Text } from 'react-native';
 
+import { Button, Text } from '@/components/text';
 import { Field, Screen } from '@/components/plain';
 import { useTask } from '@/hooks/use-task';
 import { useI18n } from '@/i18n';

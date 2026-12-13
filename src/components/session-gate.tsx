@@ -1,5 +1,6 @@
-import { Button, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { Button, Text } from '@/components/text';
 import { useI18n } from '@/i18n';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { UI_ONLY } from '@/lib/ui-only';

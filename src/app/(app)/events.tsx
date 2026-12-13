@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
-import { Button, Text } from 'react-native';
 
+import { Button, Text } from '@/components/text';
 import { EventList, Screen } from '@/components/plain';
 import { useI18n } from '@/i18n';
 import { upcomingEvents } from '@/lib/repeat';

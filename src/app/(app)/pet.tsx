@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Button, Image, Text } from 'react-native';
+import { Image } from 'react-native';
 
+import { Button, Text } from '@/components/text';
 import { Screen } from '@/components/plain';
 import { breedName } from '@/data/breeds';
 import { countryName } from '@/data/countries';

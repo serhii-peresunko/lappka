@@ -6,7 +6,7 @@ import type { EventKind, Pet, PetEvent, PetSex, PetType, Repeat } from '@/provid
 const BUCKET = 'pet-photos';
 const PHOTO_LINK_SECONDS = 60 * 60 * 24 * 7;
 const PET_COLUMNS = 'id, type, name, sex, birth_date, approx_age_months, breed, bio, instagram, country, photo_path, chipped, verified';
-const EVENT_COLUMNS = 'id, pet_id, kind, description, date, time, repeat_every, repeat_unit, reminder_minutes';
+const EVENT_COLUMNS = 'id, pet_id, kind, description, date, end_date, time, repeat_every, repeat_unit, reminder_minutes';
 
 type PetRow = {
   id: string;
@@ -30,6 +30,7 @@ type EventRow = {
   kind: EventKind;
   description: string;
   date: string;
+  end_date: string | null;
   time: string | null;
   repeat_every: number | null;
   repeat_unit: Repeat['unit'] | null;
@@ -71,6 +72,7 @@ const toEvent = (row: EventRow): PetEvent => ({
   kind: row.kind,
   description: row.description,
   date: row.date,
+  endDate: row.end_date,
   // Postgres returns "HH:MM:SS"; the app works with "HH:MM".
   time: row.time ? row.time.slice(0, 5) : null,
   repeat: row.repeat_every && row.repeat_unit ? { every: row.repeat_every, unit: row.repeat_unit } : null,
@@ -82,6 +84,7 @@ const eventFields = (event: Omit<PetEvent, 'id'>) => ({
   kind: event.kind,
   description: event.description,
   date: event.date,
+  end_date: event.endDate ?? null,
   time: event.time,
   repeat_every: event.repeat?.every ?? null,
   repeat_unit: event.repeat?.unit ?? null,

@@ -1,8 +1,9 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Button, Platform, Text, View } from 'react-native';
+import { Alert, Platform, View } from 'react-native';
 
+import { Button, Text } from '@/components/text';
 import { Field, Screen } from '@/components/plain';
 import { useTask } from '@/hooks/use-task';
 import {
@@ -25,12 +26,11 @@ const timeToDate = (hhmm: string) => {
 };
 const dateToTime = (date: Date) => `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 
-type RepeatMode = 'none' | 'biweekly' | 'monthly' | 'yearly' | 'custom';
+type RepeatMode = 'none' | 'daily' | 'weekly' | 'custom';
 
 function repeatFor(mode: RepeatMode, custom: Repeat): Repeat | null {
-  if (mode === 'biweekly') return { every: 2, unit: 'week' };
-  if (mode === 'monthly') return { every: 1, unit: 'month' };
-  if (mode === 'yearly') return { every: 1, unit: 'year' };
+  if (mode === 'daily') return { every: 1, unit: 'day' };
+  if (mode === 'weekly') return { every: 1, unit: 'week' };
   if (mode === 'custom') return custom;
   return null;
 }
@@ -38,25 +38,36 @@ function repeatFor(mode: RepeatMode, custom: Repeat): Repeat | null {
 /** Which repeat button an existing repeat matches (anything else is "custom"). */
 function modeOf(repeat: Repeat | null | undefined): RepeatMode {
   if (!repeat) return 'none';
-  if (repeat.every === 2 && repeat.unit === 'week') return 'biweekly';
-  if (repeat.every === 1 && repeat.unit === 'month') return 'monthly';
-  if (repeat.every === 1 && repeat.unit === 'year') return 'yearly';
+  if (repeat.every === 1 && repeat.unit === 'day') return 'daily';
+  if (repeat.every === 1 && repeat.unit === 'week') return 'weekly';
   return 'custom';
 }
 
 const UNITS: Repeat['unit'][] = ['day', 'week', 'month', 'year'];
 
-type ReminderMode = 'none' | 'hour' | 'day' | 'week';
+type ReminderMode = 'none' | 'quarter' | 'hour' | 'custom';
+type ReminderUnit = 'minutes' | 'hours' | 'days';
 
-/** Which reminder button an existing reminder matches (anything else counts as none). */
+const UNIT_MINUTES: Record<ReminderUnit, number> = { minutes: 1, hours: 60, days: 1440 };
+/** Four weeks, the most the database keeps. */
+const MAX_REMINDER = 40320;
+
+/** Which reminder button an existing reminder matches (anything else is "custom"). */
 function reminderModeOf(minutes: number | null | undefined): ReminderMode {
-  if (minutes === 10080) return 'week';
-  if (minutes === 1440) return 'day';
+  if (minutes == null) return 'none';
+  if (minutes === 15) return 'quarter';
   if (minutes === 60) return 'hour';
-  return 'none';
+  return 'custom';
 }
 
-/** Add an event to the calendar: what, which kind, which day and (optionally) what time. */
+/** A custom reminder in the biggest unit that divides it: 2880 minutes reads as 2 days. */
+function customReminderOf(minutes: number | null | undefined): { amount: string; unit: ReminderUnit } {
+  if (!minutes) return { amount: '30', unit: 'minutes' };
+  const unit: ReminderUnit = minutes % 1440 === 0 ? 'days' : minutes % 60 === 0 ? 'hours' : 'minutes';
+  return { amount: String(minutes / UNIT_MINUTES[unit]), unit };
+}
+
+/** Add an event to the calendar: its type, day (and time or period), description, repeat and reminder. */
 export default function AddEventScreen() {
   const router = useRouter();
   const { date: dateParam, id, kind: kindParam, petId: petParam } = useLocalSearchParams<{ date?: string; id?: string; kind?: string; petId?: string }>();
@@ -74,21 +85,27 @@ export default function AddEventScreen() {
   const kinds: EventKind[] = (editing?.kind ?? kindParam) === 'vaccine' ? ['vaccine', ...EVENT_KIND_ORDER] : EVENT_KIND_ORDER;
   const [kind, setKind] = useState<EventKind>(editing?.kind ?? kinds.find((value) => value === kindParam) ?? 'vet');
   const [dateText, setDateText] = useState(isoToInput(editing?.date ?? dateParam ?? todayIso()));
+  // Empty while the event is a single day.
+  const [endText, setEndText] = useState(editing?.endDate ? isoToInput(editing.endDate) : '');
   const [time, setTime] = useState(editing?.time ?? '');
+  const [pickingEnd, setPickingEnd] = useState(false);
   const [pickingTime, setPickingTime] = useState(false);
   const [pickingDate, setPickingDate] = useState(false);
   const [pickingRepeat, setPickingRepeat] = useState(false);
   const [pickingReminder, setPickingReminder] = useState(false);
   const [reminderMode, setReminderMode] = useState<ReminderMode>(() => reminderModeOf(editing?.reminder));
   const [repeatMode, setRepeatMode] = useState<RepeatMode>(() => modeOf(editing?.repeat));
+  const [customReminder, setCustomReminder] = useState(() => customReminderOf(editing?.reminder));
   const [custom, setCustom] = useState<Repeat>(editing?.repeat ?? { every: 2, unit: 'week' });
 
+  const customMinutes = Math.min(MAX_REMINDER, Number(customReminder.amount || 0) * UNIT_MINUTES[customReminder.unit]);
   const reminder: number | null =
-    reminderMode === 'week' ? 10080 : reminderMode === 'day' ? 1440 : reminderMode === 'hour' ? 60 : null;
+    reminderMode === 'quarter' ? 15 : reminderMode === 'hour' ? 60 : reminderMode === 'custom' ? customMinutes : null;
 
   async function chooseReminder(mode: ReminderMode) {
     setReminderMode(mode);
-    setPickingReminder(false);
+    // "Custom" stays open for its settings; the ready-made ones close the list.
+    if (mode !== 'custom') setPickingReminder(false);
     // The first reminder asks the phone for permission to notify; a refusal is told once, not on every save.
     if (mode !== 'none' && !(await ensureReminderPermission())) Alert.alert(t('event.reminder'), t('reminder.denied'));
   }
@@ -96,13 +113,16 @@ export default function AddEventScreen() {
   const date = parseDateInput(dateText);
   // The picker works with a real date; the form keeps the day as DD.MM.YYYY text.
   const pickedDate = new Date(`${date ?? todayIso()}T12:00:00`);
+  const endDate = endText ? parseDateInput(endText) : null;
+  // The period ends on the first day or later; the start can be moved past an end chosen before.
+  const periodError = endText && date && (!endDate || endDate < date) ? t('event.errPeriod') : undefined;
   const errors = {
     date: date ? undefined : t('event.errDate'),
   };
 
   async function save() {
-    if (errors.date || !date || !pet) return;
-    const fields = { petId: pet.id, description: description.trim(), kind, date, time: time || null, repeat: repeatFor(repeatMode, custom), reminder };
+    if (errors.date || !date || periodError || !pet) return;
+    const fields = { petId: pet.id, description: description.trim(), kind, date, endDate: endDate === date ? null : endDate, time: time || null, repeat: repeatFor(repeatMode, custom), reminder };
     // The sheet closes only once the server has the event; on a failure the form stays filled.
     if (await run(() => (editing ? updateEvent(editing.id, fields) : addEvent(fields)))) router.back();
   }
@@ -123,19 +143,21 @@ export default function AddEventScreen() {
 
   const REPEATS: { value: RepeatMode; label: string }[] = [
     { value: 'none', label: t('repeat.none') },
-    { value: 'biweekly', label: t('repeat.biweekly') },
-    { value: 'monthly', label: t('repeat.monthly') },
-    { value: 'yearly', label: t('repeat.yearly') },
+    { value: 'daily', label: t('repeat.daily') },
+    { value: 'weekly', label: t('repeat.weekly') },
     { value: 'custom', label: t('repeat.custom') },
   ];
 
   const REMINDERS: { value: ReminderMode; label: string }[] = [
     { value: 'none', label: t('reminder.none') },
+    { value: 'quarter', label: t('reminder.quarter') },
     { value: 'hour', label: t('reminder.hour') },
-    { value: 'day', label: t('reminder.day') },
-    { value: 'week', label: t('reminder.week') },
+    { value: 'custom', label: t('repeat.custom') },
   ];
-  const reminderLabel = REMINDERS.find((item) => item.value === reminderMode)?.label ?? '';
+  const reminderLabel =
+    reminderMode === 'custom'
+      ? `${customReminder.amount || 0} · ${t(`reminder.${customReminder.unit}` as const)}`
+      : (REMINDERS.find((item) => item.value === reminderMode)?.label ?? '');
 
   // The row shows the chosen repeat; a custom one is spelled out ("Every 2 · Week").
   const repeatLabel =
@@ -145,7 +167,8 @@ export default function AddEventScreen() {
 
   if (session && pets.length === 0) return <Redirect href="/add-pet" />;
 
-  const toggle = (which: 'date' | 'time' | 'repeat' | 'reminder') => {
+  const toggle = (which: 'date' | 'end' | 'time' | 'repeat' | 'reminder') => {
+    setPickingEnd((open) => which === 'end' && !open);
     setPickingDate((open) => which === 'date' && !open);
     setPickingTime((open) => which === 'time' && !open);
     setPickingRepeat((open) => which === 'repeat' && !open);
@@ -209,6 +232,43 @@ export default function AddEventScreen() {
         />
       ) : null}
 
+      {endText ? (
+        <>
+          <Button title={`${t('event.until')}: ${endText}`} onPress={() => toggle('end')} />
+          <Button
+            title={t('event.clearPeriod')}
+            onPress={() => {
+              setEndText('');
+              setPickingEnd(false);
+            }}
+          />
+        </>
+      ) : (
+        <Button
+          title={t('event.addPeriod')}
+          onPress={() => {
+            const next = new Date(pickedDate);
+            next.setDate(next.getDate() + 1);
+            setEndText(isoToInput(toIso(next)));
+            toggle('end');
+          }}
+        />
+      )}
+      {pickingEnd ? (
+        <DateTimePicker
+          mode="date"
+          locale={locale}
+          display={Platform.OS === 'ios' ? 'inline' : 'default'}
+          minimumDate={pickedDate}
+          value={new Date(`${endDate ?? date ?? todayIso()}T12:00:00`)}
+          onValueChange={(_, picked) => setEndText(isoToInput(toIso(picked)))}
+          onDismiss={() => setPickingEnd(false)}
+        />
+      ) : null}
+      {periodError ? <Text>{periodError}</Text> : null}
+
+      <Field label={t('event.descLabel')} placeholder={t('event.descPlaceholder')} value={description} onChangeText={setDescription} autoCapitalize="sentences" maxLength={500} multiline />
+
       <Button title={`${t('event.repeat')}: ${repeatLabel}`} onPress={() => toggle('repeat')} />
       {pickingRepeat ? (
         <>
@@ -238,9 +298,20 @@ export default function AddEventScreen() {
 
       <Button title={`${t('event.reminder')}: ${reminderLabel}`} onPress={() => toggle('reminder')} />
       {pickingReminder ? REMINDERS.map((item) => <Button key={item.value} title={`${mark(item.value === reminderMode)}${item.label}`} onPress={() => void chooseReminder(item.value)} />) : null}
+      {pickingReminder && reminderMode === 'custom' ? (
+        <>
+          <Field
+            label={t('reminder.before')}
+            value={customReminder.amount}
+            onChangeText={(text) => setCustomReminder((c) => ({ ...c, amount: text.replace(/\D/g, '').slice(0, 5) }))}
+            keyboardType="number-pad"
+          />
+          {(['minutes', 'hours', 'days'] as const).map((unit) => (
+            <Button key={unit} title={`${mark(unit === customReminder.unit)}${t(`reminder.${unit}` as const)}`} onPress={() => setCustomReminder((c) => ({ ...c, unit }))} />
+          ))}
+        </>
+      ) : null}
       {reminderMode !== 'none' && !time ? <Text>{t('reminder.note')}</Text> : null}
-
-      <Field label={t('event.descLabel')} placeholder={t('event.descPlaceholder')} value={description} onChangeText={setDescription} autoCapitalize="sentences" maxLength={500} multiline />
 
       <Button title={t(editing ? 'event.saveChanges' : 'event.save')} disabled={pending} onPress={save} />
       {editing ? <Button title={t('event.delete')} disabled={pending} onPress={askDelete} /> : null}

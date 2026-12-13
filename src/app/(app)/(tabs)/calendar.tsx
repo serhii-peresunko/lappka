@@ -1,12 +1,13 @@
-import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Button, Pressable, Text, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
+import { Button, Text } from '@/components/text';
 import { EventList, Screen } from '@/components/plain';
 import { useI18n } from '@/i18n';
 import { monthGrid, todayIso } from '@/lib/dates';
 import { EVENT_KIND_ORDER, kindKey } from '@/lib/event-kinds';
 import { expandEvents } from '@/lib/repeat';
+import { useAddEvent } from '@/lib/add-event';
 import { useSession, type EventKind } from '@/providers/session';
 
 type CalendarFilter = 'all' | EventKind;
@@ -17,8 +18,8 @@ const CELL = { width: `${100 / 7}%`, alignItems: 'center', paddingVertical: 8 } 
 
 /** Calendar tab: a month calendar and the events of the chosen day. Events are added from the middle tab button. */
 export default function CalendarScreen() {
-  const router = useRouter();
   const { events } = useSession();
+  const addEvent = useAddEvent();
   const { t, locale } = useI18n();
   const [selected, setSelected] = useState(todayIso);
   const [filter, setFilter] = useState<CalendarFilter>('all');
@@ -57,7 +58,7 @@ export default function CalendarScreen() {
   const monthTitle = new Date(view.year, view.month, 1).toLocaleDateString(locale, { month: 'long', year: 'numeric' });
 
   return (
-    <Screen>
+    <Screen underMenu>
       <Text accessibilityRole="header">{monthTitle}</Text>
       <Button title={t('calendar.prev')} onPress={() => shift(-1)} />
       <Button title={t('calendar.next')} onPress={() => shift(1)} />
@@ -79,7 +80,7 @@ export default function CalendarScreen() {
         <Button key={value} title={`${filter === value ? '● ' : '○ '}${value === 'all' ? t('calendar.filterAll') : t(kindKey(value))}`} onPress={() => setFilter(value)} />
       ))}
       <Text accessibilityRole="header">{dayTitle}</Text>
-      <Button title={t('tab.add')} onPress={() => router.push({ pathname: '/add-event', params: filter === 'all' ? { date: selected } : { date: selected, kind: filter } })} />
+      <Button title={t('tab.add')} onPress={() => addEvent(filter === 'all' ? { date: selected } : { date: selected, kind: filter })} />
       <EventList events={dayEvents} />
     </Screen>
   );

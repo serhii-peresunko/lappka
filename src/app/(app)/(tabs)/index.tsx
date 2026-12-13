@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
 import { useMemo } from 'react';
-import { Alert, Button, Image, Text, View } from 'react-native';
+import { Alert, Image, View } from 'react-native';
 
+import { Button, Text } from '@/components/text';
 import { EventList, Screen } from '@/components/plain';
 import { breedName } from '@/data/breeds';
 import { countryName } from '@/data/countries';
@@ -37,7 +38,7 @@ export default function HomeScreen() {
     ]);
 
   return (
-    <Screen>
+    <Screen underMenu>
       <Text>{session?.ownerName}</Text>
       <Text>{session?.email}</Text>
       <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 16 }}>

@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Button, Switch, Text, View } from 'react-native';
+import { Switch, View } from 'react-native';
 
+import { Button, Text } from '@/components/text';
 import { Field, Screen } from '@/components/plain';
 import { COUNTRY_CODES, countryName } from '@/data/countries';
 import { useTask } from '@/hooks/use-task';

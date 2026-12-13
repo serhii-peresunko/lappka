@@ -53,6 +53,8 @@ export type PetEvent = {
   kind: EventKind;
   /** Local calendar day, YYYY-MM-DD. */
   date: string;
+  /** The last day of a period (YYYY-MM-DD): the event is on every day from `date` to it. Null or missing for one day. */
+  endDate?: string | null;
   /** HH:MM, or null for an all-day event. */
   time: string | null;
   /** Repeats after the first date; null or missing for a one-off event. */

@@ -1,7 +1,10 @@
 import type { PropsWithChildren, Ref } from 'react';
-import { Button, ScrollView, Text, TextInput, View, type TextInputInstance, type TextInputProps } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { ScrollView, TextInput, View, type TextInputInstance, type TextInputProps } from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { TAB_BAR_SPACE } from '@/components/glass-tab-bar';
+
+import { Button, FONT, Text } from '@/components/text';
 import { useEventActions } from '@/hooks/use-event-actions';
 import { useI18n } from '@/i18n';
 import { isoToInput } from '@/lib/dates';
@@ -11,10 +14,16 @@ import { useSession, type PetEvent } from '@/providers/session';
 
 // No design here on purpose: system controls and only the layout needed to use them.
 
-export function Screen({ children }: PropsWithChildren) {
+/** A scrolling screen. `underMenu`: it runs on behind the floating bottom menu, so the glass has something to show. */
+export function Screen({ children, underMenu }: PropsWithChildren<{ underMenu?: boolean }>) {
+  const insets = useSafeAreaInsets();
+
   return (
-    <SafeAreaView style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled" automaticallyAdjustKeyboardInsets>
+    <SafeAreaView style={{ flex: 1 }} edges={underMenu ? ['top', 'left', 'right'] : undefined}>
+      <ScrollView
+        contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: underMenu ? insets.bottom + TAB_BAR_SPACE : 16 }}
+        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets>
         {children}
       </ScrollView>
     </SafeAreaView>
@@ -25,7 +34,7 @@ export function Field({ label, error, ...props }: TextInputProps & { label: stri
   return (
     <View>
       <Text>{label}</Text>
-      <TextInput aria-label={label} style={{ borderWidth: 1, padding: 8 }} {...props} />
+      <TextInput aria-label={label} style={{ borderWidth: 1, padding: 8, fontFamily: FONT }} {...props} />
       {error ? <Text>{error}</Text> : null}
     </View>
   );

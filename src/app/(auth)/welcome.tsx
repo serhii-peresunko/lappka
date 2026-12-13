@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
-import { Button, Text } from 'react-native';
 
+import { Button, Text } from '@/components/text';
 import { Screen } from '@/components/plain';
 import { useI18n } from '@/i18n';
 
