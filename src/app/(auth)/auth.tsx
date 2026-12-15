@@ -2,8 +2,8 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Alert, Platform, type TextInputInstance } from 'react-native';
 
-import { Button, Text } from '@/components/text';
 import { Field, Screen } from '@/components/plain';
+import { Button, Text } from '@/components/text';
 import { useI18n } from '@/i18n';
 import { AuthFailure } from '@/lib/auth';
 import type { StringKey } from '@/i18n/en';
@@ -115,22 +115,21 @@ export default function AuthScreen() {
       />
       <Button title={t(showPassword ? 'auth.hidePassword' : 'auth.showPassword')} onPress={() => setShowPassword((value) => !value)} />
       <Button title={isSignUp ? t('auth.createAccount') : t('auth.signIn')} disabled={pending !== null} onPress={submit} />
+
       <Text>{t('or')}</Text>
       {/* Sign in with Apple is iOS-first, so Android shows Google and email only. */}
-      {Platform.OS !== 'android' ? (
-        <Button title={isSignUp ? t('auth.appleUp') : t('auth.appleIn')} disabled={pending !== null} onPress={() => run('apple')} />
-      ) : null}
+      {Platform.OS !== 'android' ? <Button title={isSignUp ? t('auth.appleUp') : t('auth.appleIn')} disabled={pending !== null} onPress={() => run('apple')} /> : null}
       <Button title={isSignUp ? t('auth.googleUp') : t('auth.googleIn')} disabled={pending !== null} onPress={() => run('google')} />
+
+      <Text>{isSignUp ? t('auth.hasAccount') : t('auth.newHere')}</Text>
       <Button
-        title={`${isSignUp ? t('auth.hasAccount') : t('auth.newHere')}${isSignUp ? t('auth.signIn') : t('auth.createAccount')}`}
+        title={isSignUp ? t('auth.signIn') : t('auth.createAccount')}
         onPress={() => {
           setMode(isSignUp ? 'sign-in' : 'sign-up');
           setSubmitted(false);
         }}
       />
-      {TEST_LOGIN ? (
-        <Button title={t('auth.testSignIn')} disabled={pending !== null} onPress={() => run('email', TEST_LOGIN.email, TEST_LOGIN.password, false)} />
-      ) : null}
+      {TEST_LOGIN ? <Button title={t('auth.testSignIn')} onPress={() => run('email', TEST_LOGIN.email, TEST_LOGIN.password, false)} /> : null}
     </Screen>
   );
 }

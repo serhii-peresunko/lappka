@@ -3,8 +3,8 @@ import { useState } from 'react';
 import { Switch, View } from 'react-native';
 
 import { DateField } from '@/components/date-field';
+import { Choice, Field, Screen } from '@/components/plain';
 import { Button, Text } from '@/components/text';
-import { Field, Screen } from '@/components/plain';
 import { breedName, breedsFor } from '@/data/breeds';
 import { COUNTRY_CODES, countryName } from '@/data/countries';
 import { useTask } from '@/hooks/use-task';
@@ -104,26 +104,23 @@ export default function AddPetScreen() {
       <Button title={t('back')} onPress={() => router.back()} />
       <Text accessibilityRole="header">{t(type === 'cat' ? 'pet.titleCat' : 'pet.titleDog')}</Text>
 
-      <View accessibilityRole="radiogroup" style={{ flexDirection: 'row' }}>
-        {(['dog', 'cat'] as const).map((option) => (
-          <Button
-            key={option}
-            title={`${type === option ? '● ' : '○ '}${t(option)}`}
-            onPress={() => {
-              // A dog's breed means nothing for a cat.
-              if (option !== type) setBreed('');
-              setType(option);
-            }}
-          />
-        ))}
-      </View>
+      {(['dog', 'cat'] as const).map((option) => (
+        <Choice
+          key={option}
+          label={t(option)}
+          selected={type === option}
+          onPress={() => {
+            // A dog's breed means nothing for a cat.
+            if (option !== type) setBreed('');
+            setType(option);
+          }}
+        />
+      ))}
 
-      <View accessibilityRole="radiogroup" accessibilityLabel={t('pet.sex')} style={{ flexDirection: 'row', alignItems: 'center' }}>
-        <Text>{t('pet.sex')}</Text>
-        {(['male', 'female'] as const).map((option) => (
-          <Button key={option} title={`${sex === option ? '● ' : '○ '}${t(option)}`} onPress={() => setSex(option)} />
-        ))}
-      </View>
+      <Text>{t('pet.sex')}</Text>
+      {(['male', 'female'] as const).map((option) => (
+        <Choice key={option} label={t(option)} selected={sex === option} onPress={() => setSex(option)} />
+      ))}
       {shown(errors.sex) ? <Text>{errors.sex}</Text> : null}
 
       <Field
@@ -142,9 +139,10 @@ export default function AddPetScreen() {
         <>
           <Field label={t('pet.searchBreeds')} value={breedSearch} onChangeText={setBreedSearch} autoCorrect={false} />
           {breeds.map((item) => (
-            <Button
+            <Choice
               key={item}
-              title={`${item === breed ? '● ' : '○ '}${breedName(item, lang)}`}
+              label={breedName(item, lang)}
+              selected={item === breed}
               onPress={() => {
                 setBreed(item);
                 setBreedSearch('');
@@ -176,9 +174,10 @@ export default function AddPetScreen() {
       <Button title={`${t('pet.country')}: ${countryName(country, lang)}`} onPress={() => setPickingCountry((value) => !value)} />
       {pickingCountry
         ? COUNTRY_CODES.map((code) => (
-            <Button
+            <Choice
               key={code}
-              title={`${code === country ? '● ' : '○ '}${countryName(code, lang)}`}
+              label={countryName(code, lang)}
+              selected={code === country}
               onPress={() => {
                 setCountry(code);
                 setPickingCountry(false);

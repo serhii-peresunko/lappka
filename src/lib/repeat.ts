@@ -20,34 +20,20 @@ function addTo(start: Date, repeat: Repeat, step: number) {
   return date;
 }
 
-/** How many days after the first one a period goes on; 0 for a one-day event. */
-function extraDays(event: PetEvent) {
-  if (!event.endDate) return 0;
-  return Math.round((Date.parse(`${event.endDate}T12:00:00`) - Date.parse(`${event.date}T12:00:00`)) / 86_400_000);
-}
-
 /**
  * Every day an event happens on within [from, to] (YYYY-MM-DD, inclusive), as copies of the event with that
- * day as `date`: each day of its period, and of every repeat of it. A day is given once, even if periods overlap.
+ * day as `date`: the day itself and every repeat of it.
  */
 export function expandEvents(events: PetEvent[], from: string, to: string): PetEvent[] {
   const out: PetEvent[] = [];
   for (const event of events) {
     const start = new Date(`${event.date}T12:00:00`);
-    const days = extraDays(event);
-    const given = new Set<string>();
     for (let step = 0; step < (event.repeat ? MAX_OCCURRENCES : 1); step++) {
-      const first = event.repeat ? addTo(start, event.repeat, step) : start;
-      if (toIso(first) > to) break;
-      for (let offset = 0; offset <= days; offset++) {
-        const day = new Date(first);
-        day.setDate(first.getDate() + offset);
-        const iso = toIso(day);
-        if (iso > to) break;
-        if (iso < from || given.has(iso)) continue;
-        given.add(iso);
-        out.push(iso === event.date ? event : { ...event, id: `${event.id}@${iso}`, date: iso });
-      }
+      const day = event.repeat ? addTo(start, event.repeat, step) : start;
+      const iso = toIso(day);
+      if (iso > to) break;
+      if (iso < from) continue;
+      out.push(iso === event.date ? event : { ...event, id: `${event.id}@${iso}`, date: iso });
     }
   }
   return out;

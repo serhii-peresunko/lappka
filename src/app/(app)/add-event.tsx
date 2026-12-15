@@ -1,10 +1,10 @@
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, View } from 'react-native';
+import { Alert } from 'react-native';
 
 import { DateField } from '@/components/date-field';
+import { Choice, Field, Screen } from '@/components/plain';
 import { Button, Text } from '@/components/text';
-import { Field, Screen } from '@/components/plain';
 import { useTask } from '@/hooks/use-task';
 import { todayIso, toIso } from '@/lib/dates';
 import { ensureReminderPermission } from '@/lib/reminders';
@@ -21,6 +21,12 @@ const timeToDate = (hhmm: string) => {
 };
 /** Noon, so the day never shifts with the time zone. */
 const dayOf = (iso: string) => new Date(`${iso}T12:00:00`);
+/** An hour after `hhmm` (at most 23:59), where an empty end time starts. */
+const afterHour = (hhmm: string) => {
+  const date = timeToDate(hhmm);
+  date.setHours(date.getHours() + 1);
+  return date.getDate() === new Date().getDate() ? date : timeToDate('23:59');
+};
 const dateToTime = (date: Date) => `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 
 type RepeatMode = 'none' | 'daily' | 'weekly' | 'custom';
@@ -82,11 +88,9 @@ export default function AddEventScreen() {
   const kinds: EventKind[] = (editing?.kind ?? kindParam) === 'vaccine' ? ['vaccine', ...EVENT_KIND_ORDER] : EVENT_KIND_ORDER;
   const [kind, setKind] = useState<EventKind>(editing?.kind ?? kinds.find((value) => value === kindParam) ?? 'vet');
   const [date, setDate] = useState(editing?.date ?? dateParam ?? todayIso());
-  // Empty while the event is a single day.
-  const [endDate, setEndDate] = useState(editing?.endDate ?? '');
   const [time, setTime] = useState(editing?.time ?? '');
-  const [pickingRepeat, setPickingRepeat] = useState(false);
-  const [pickingReminder, setPickingReminder] = useState(false);
+  // Empty while the event has no end; only possible with a start time.
+  const [endTime, setEndTime] = useState(editing?.endTime ?? '');
   const [reminderMode, setReminderMode] = useState<ReminderMode>(() => reminderModeOf(editing?.reminder));
   const [repeatMode, setRepeatMode] = useState<RepeatMode>(() => modeOf(editing?.repeat));
   const [customReminder, setCustomReminder] = useState(() => customReminderOf(editing?.reminder));
@@ -98,18 +102,16 @@ export default function AddEventScreen() {
 
   async function chooseReminder(mode: ReminderMode) {
     setReminderMode(mode);
-    // "Custom" stays open for its settings; the ready-made ones close the list.
-    if (mode !== 'custom') setPickingReminder(false);
     // The first reminder asks the phone for permission to notify; a refusal is told once, not on every save.
     if (mode !== 'none' && !(await ensureReminderPermission())) Alert.alert(t('event.reminder'), t('reminder.denied'));
   }
 
-  // The period ends on the first day or later; the start can be moved past an end chosen before.
-  const periodError = endDate && endDate < date ? t('event.errPeriod') : undefined;
+  // The event ends after it starts.
+  const endError = time && endTime && endTime <= time ? t('event.errEnd') : undefined;
 
   async function save() {
-    if (periodError || !pet) return;
-    const fields = { petId: pet.id, description: description.trim(), kind, date, endDate: !endDate || endDate === date ? null : endDate, time: time || null, repeat: repeatFor(repeatMode, custom), reminder };
+    if (endError || !pet) return;
+    const fields = { petId: pet.id, description: description.trim(), kind, date, time: time || null, endTime: time && endTime ? endTime : null, repeat: repeatFor(repeatMode, custom), reminder };
     // The sheet closes only once the server has the event; on a failure the form stays filled.
     if (await run(() => (editing ? updateEvent(editing.id, fields) : addEvent(fields)))) router.back();
   }
@@ -146,34 +148,23 @@ export default function AddEventScreen() {
       ? `${customReminder.amount || 0} · ${t(`reminder.${customReminder.unit}` as const)}`
       : (REMINDERS.find((item) => item.value === reminderMode)?.label ?? '');
 
-  // The row shows the chosen repeat; a custom one is spelled out ("Every 2 · Week").
-  const repeatLabel =
-    repeatMode === 'custom'
-      ? `${t('repeat.every')} ${custom.every} · ${t(`repeat.${custom.unit}` as const)}`
-      : (REPEATS.find((item) => item.value === repeatMode)?.label ?? '');
-
   if (session && pets.length === 0) return <Redirect href="/add-pet" />;
 
-  const toggle = (which: 'repeat' | 'reminder') => {
-    setPickingRepeat((open) => which === 'repeat' && !open);
-    setPickingReminder((open) => which === 'reminder' && !open);
-  };
-  const mark = (selected: boolean) => (selected ? '● ' : '○ ');
+  const openCustomRepeat = repeatMode === 'custom';
+  const openCustomReminder = reminderMode === 'custom';
 
   return (
     <Screen>
       <Button title={t('close')} onPress={() => router.back()} />
       <Text accessibilityRole="header">{t(editing ? 'event.editTitle' : 'event.title')}</Text>
-      {pets.length > 1 ? (
-        <View accessibilityRole="radiogroup" style={{ flexDirection: 'row' }}>
-          {pets.map((item) => (
-            <Button key={item.id} title={`${mark(item.id === pet?.id)}${item.name}`} onPress={() => setPickedPet(item.id)} />
-          ))}
-        </View>
-      ) : null}
+
+      {pets.length > 1
+        ? pets.map((item) => <Choice key={item.id} label={item.name} selected={item.id === pet?.id} onPress={() => setPickedPet(item.id)} />)
+        : null}
+
       <Text>{t('event.what', { name: pet?.name ?? '' })}</Text>
       {kinds.map((value) => (
-        <Button key={value} title={`${mark(value === kind)}${t(kindKey(value))}`} onPress={() => setKind(value)} />
+        <Choice key={value} label={t(kindKey(value))} selected={value === kind} onPress={() => setKind(value)} />
       ))}
 
       <DateField label={t('event.date')} mode="date" value={dayOf(date)} onChange={(picked) => setDate(toIso(picked))} />
@@ -184,63 +175,56 @@ export default function AddEventScreen() {
         initial={timeToDate('09:00')}
         emptyTitle={t('event.allDay')}
         onChange={(picked) => setTime(dateToTime(picked))}
-        onClear={() => setTime('')}
+        onClear={() => {
+          setTime('');
+          setEndTime('');
+        }}
         clearTitle={t('event.clearTime')}
       />
-      {endDate ? (
+      {time ? (
         <DateField
           label={t('event.until')}
-          mode="date"
-          value={dayOf(endDate)}
-          minimumDate={dayOf(date)}
-          onChange={(picked) => setEndDate(toIso(picked))}
-          onClear={() => setEndDate('')}
-          clearTitle={t('event.clearPeriod')}
-          error={periodError}
+          mode="time"
+          value={endTime ? timeToDate(endTime) : null}
+          initial={afterHour(time)}
+          emptyTitle={t('event.addEnd')}
+          onChange={(picked) => setEndTime(dateToTime(picked))}
+          onClear={() => setEndTime('')}
+          clearTitle={t('event.clearEnd')}
+          error={endError}
         />
-      ) : (
-        <Button
-          title={t('event.addPeriod')}
-          onPress={() => {
-            const next = dayOf(date);
-            next.setDate(next.getDate() + 1);
-            setEndDate(toIso(next));
-          }}
-        />
-      )}
+      ) : null}
 
-      <Field label={t('event.descLabel')} placeholder={t('event.descPlaceholder')} value={description} onChangeText={setDescription} autoCapitalize="sentences" maxLength={500} multiline />
+      <Field
+        label={t('event.descLabel')}
+        placeholder={t('event.descPlaceholder')}
+        value={description}
+        onChangeText={setDescription}
+        autoCapitalize="sentences"
+        maxLength={500}
+        multiline
+      />
 
-      <Button title={`${t('event.repeat')}: ${repeatLabel}`} onPress={() => toggle('repeat')} />
-      {pickingRepeat ? (
+      <Text>{t('event.repeat')}</Text>
+      {REPEATS.map((item) => (
+        <Choice key={item.value} label={item.label} selected={item.value === repeatMode} onPress={() => setRepeatMode(item.value)} />
+      ))}
+      {openCustomRepeat ? (
         <>
-          {REPEATS.map((item) => (
-            <Button
-              key={item.value}
-              title={`${mark(item.value === repeatMode)}${item.label}`}
-              onPress={() => {
-                setRepeatMode(item.value);
-                // "Custom" stays open for its settings; the ready-made ones close the list.
-                if (item.value !== 'custom') setPickingRepeat(false);
-              }}
-            />
+          <Text>{`${t('repeat.every')} ${custom.every}`}</Text>
+          <Button title="−" onPress={() => setCustom((c) => ({ ...c, every: Math.max(1, c.every - 1) }))} />
+          <Button title="+" onPress={() => setCustom((c) => ({ ...c, every: Math.min(99, c.every + 1) }))} />
+          {UNITS.map((unit) => (
+            <Choice key={unit} label={t(`repeat.${unit}` as const)} selected={unit === custom.unit} onPress={() => setCustom((c) => ({ ...c, unit }))} />
           ))}
-          {repeatMode === 'custom' ? (
-            <>
-              <Text>{`${t('repeat.every')} ${custom.every}`}</Text>
-              <Button title="−" onPress={() => setCustom((c) => ({ ...c, every: Math.max(1, c.every - 1) }))} />
-              <Button title="+" onPress={() => setCustom((c) => ({ ...c, every: Math.min(99, c.every + 1) }))} />
-              {UNITS.map((unit) => (
-                <Button key={unit} title={`${mark(unit === custom.unit)}${t(`repeat.${unit}` as const)}`} onPress={() => setCustom((c) => ({ ...c, unit }))} />
-              ))}
-            </>
-          ) : null}
         </>
       ) : null}
 
-      <Button title={`${t('event.reminder')}: ${reminderLabel}`} onPress={() => toggle('reminder')} />
-      {pickingReminder ? REMINDERS.map((item) => <Button key={item.value} title={`${mark(item.value === reminderMode)}${item.label}`} onPress={() => void chooseReminder(item.value)} />) : null}
-      {pickingReminder && reminderMode === 'custom' ? (
+      <Text>{t('event.reminder')}</Text>
+      {REMINDERS.map((item) => (
+        <Choice key={item.value} label={item.value === 'custom' && openCustomReminder ? reminderLabel : item.label} selected={item.value === reminderMode} onPress={() => void chooseReminder(item.value)} />
+      ))}
+      {openCustomReminder ? (
         <>
           <Field
             label={t('reminder.before')}
@@ -249,7 +233,7 @@ export default function AddEventScreen() {
             keyboardType="number-pad"
           />
           {(['minutes', 'hours', 'days'] as const).map((unit) => (
-            <Button key={unit} title={`${mark(unit === customReminder.unit)}${t(`reminder.${unit}` as const)}`} onPress={() => setCustomReminder((c) => ({ ...c, unit }))} />
+            <Choice key={unit} label={t(`reminder.${unit}` as const)} selected={unit === customReminder.unit} onPress={() => setCustomReminder((c) => ({ ...c, unit }))} />
           ))}
         </>
       ) : null}

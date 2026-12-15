@@ -1,10 +1,8 @@
 import type { PropsWithChildren, Ref } from 'react';
 import { ScrollView, TextInput, View, type TextInputInstance, type TextInputProps } from 'react-native';
-import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { TAB_BAR_SPACE } from '@/components/glass-tab-bar';
-
-import { Button, FONT, Text } from '@/components/text';
+import { Button, Text } from '@/components/text';
 import { useEventActions } from '@/hooks/use-event-actions';
 import { useI18n } from '@/i18n';
 import { isoToInput } from '@/lib/dates';
@@ -16,12 +14,10 @@ import { useSession, type PetEvent } from '@/providers/session';
 
 /** A scrolling screen. `underMenu`: it runs on behind the floating bottom menu, so the glass has something to show. */
 export function Screen({ children, underMenu }: PropsWithChildren<{ underMenu?: boolean }>) {
-  const insets = useSafeAreaInsets();
-
   return (
     <SafeAreaView style={{ flex: 1 }} edges={underMenu ? ['top', 'left', 'right'] : undefined}>
       <ScrollView
-        contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: underMenu ? insets.bottom + TAB_BAR_SPACE : 16 }}
+        contentContainerStyle={{ padding: 16, gap: 12 }}
         keyboardShouldPersistTaps="handled"
         automaticallyAdjustKeyboardInsets>
         {children}
@@ -30,14 +26,20 @@ export function Screen({ children, underMenu }: PropsWithChildren<{ underMenu?: 
   );
 }
 
-export function Field({ label, error, ...props }: TextInputProps & { label: string; error?: string; ref?: Ref<TextInputInstance> }) {
+/** A text field: its label above a system text box. */
+export function Field({ label, error, ref, ...props }: TextInputProps & { label: string; error?: string; ref?: Ref<TextInputInstance> }) {
   return (
     <View>
       <Text>{label}</Text>
-      <TextInput aria-label={label} style={{ borderWidth: 1, padding: 8, fontFamily: FONT }} {...props} />
+      <TextInput ref={ref} aria-label={label} style={{ borderWidth: 1, padding: 8 }} {...props} />
       {error ? <Text>{error}</Text> : null}
     </View>
   );
+}
+
+/** One option of a choice: a button with a filled or empty mark. */
+export function Choice({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
+  return <Button title={`${selected ? '● ' : '○ '}${label}`} onPress={onPress} />;
 }
 
 /** Events as lines: a tap on the line opens the event, the box marks it done. */

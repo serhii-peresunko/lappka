@@ -1,6 +1,6 @@
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useState } from 'react';
-import { Platform, View } from 'react-native';
+import { Modal, Platform, Pressable, View } from 'react-native';
 
 import { Button, Text } from '@/components/text';
 import { useI18n } from '@/i18n';
@@ -52,14 +52,16 @@ export function DateField({ label, mode, value, initial, emptyTitle, minimumDate
 
   return (
     <View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 }}>
-        <Text style={{ flex: 1 }}>{label}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Text>{label}</Text>
         {!value ? (
           <Button
             title={emptyTitle ?? t(mode === 'date' ? 'date.choose' : 'date.chooseTime')}
             accessibilityLabel={`${label}: ${emptyTitle ?? t('date.choose')}`}
             onPress={() => {
-              if (ios) onChange(initial ?? new Date());
+              // A date opens its calendar (iOS: in a sheet of our own, since the system field only exists once there is a value);
+              // an empty time starts at its default and the field then shows the system wheel.
+              if (ios && mode === 'time') onChange(initial ?? new Date());
               else setOpen(true);
             }}
           />
@@ -68,12 +70,35 @@ export function DateField({ label, mode, value, initial, emptyTitle, minimumDate
         ) : (
           <Button
             title={mode === 'date' ? value.toLocaleDateString(locale) : value.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
+            accessibilityLabel={label}
             onPress={() => setOpen(true)}
           />
         )}
       </View>
       {value && onClear ? <Button title={clearTitle ?? t('date.clear')} onPress={onClear} /> : null}
       {!ios && open ? picker : null}
+      {ios && open ? (
+        <Modal transparent animationType="fade" onRequestClose={() => setOpen(false)}>
+          <Pressable accessibilityLabel={t('close')} style={{ flex: 1, justifyContent: 'center', padding: 16 }} onPress={() => setOpen(false)}>
+            {/* A tap on the calendar itself must not close the sheet. */}
+            <Pressable style={{ backgroundColor: 'white' }} onPress={() => undefined}>
+              <DateTimePicker
+                mode="date"
+                locale={locale}
+                display="inline"
+                accessibilityLabel={label}
+                minimumDate={minimumDate}
+                maximumDate={maximumDate}
+                value={initial ?? new Date()}
+                onValueChange={(_, picked) => {
+                  setOpen(false);
+                  onChange(picked);
+                }}
+              />
+            </Pressable>
+          </Pressable>
+        </Modal>
+      ) : null}
       {error ? <Text>{error}</Text> : null}
     </View>
   );
