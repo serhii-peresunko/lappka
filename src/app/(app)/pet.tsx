@@ -48,7 +48,6 @@ export default function PetScreen() {
 
   return (
     <Screen>
-      <Button title={t('back')} onPress={() => router.back()} />
       {pet.photo ? <Image source={{ uri: pet.photo }} style={{ width: 200, height: 200 }} /> : null}
       <Button title={t(pet.photo ? 'pet.changePhoto' : 'pet.addPhoto')} disabled={upload.pending} onPress={changePhoto} />
       <Text accessibilityRole="header">{pet.name}</Text>

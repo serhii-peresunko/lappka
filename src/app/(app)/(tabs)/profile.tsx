@@ -39,7 +39,7 @@ export default function ProfileScreen() {
 
   return (
     <Screen>
-      <Button title={t('back')} onPress={() => router.navigate('/')} />
+      <Button title="←" accessibilityLabel={t('back')} onPress={() => router.navigate('/')} />
       <Text accessibilityRole="header">{t('settings.title')}</Text>
       <Field label={t('settings.name')} value={name} onChangeText={setName} autoCapitalize="words" maxLength={60} error={failed ? t('settings.saveFailed') : undefined} />
       {changed ? <Button title={t('settings.save')} disabled={saving} onPress={save} /> : null}

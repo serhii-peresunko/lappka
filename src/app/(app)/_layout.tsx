@@ -17,13 +17,14 @@ export default function AppLayout() {
   }, [events, done, pets, t, locale]);
 
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Screen name="(tabs)" />
+    // The system back arrow on the pushed screens.
+    <Stack screenOptions={{ headerTitle: '', headerBackButtonDisplayMode: 'minimal', headerShadowVisible: false }}>
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="notifications" />
       <Stack.Screen name="pet" />
       <Stack.Screen name="add-pet" />
       <Stack.Screen name="events" />
-      <Stack.Screen name="add-event" options={{ presentation: 'formSheet', sheetGrabberVisible: true, sheetAllowedDetents: [0.88] }} />
+      <Stack.Screen name="add-event" options={{ headerShown: false, presentation: 'formSheet', sheetGrabberVisible: true, sheetAllowedDetents: [0.88] }} />
     </Stack>
   );
 }

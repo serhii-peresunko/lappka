@@ -101,7 +101,6 @@ export default function AddPetScreen() {
 
   return (
     <Screen>
-      <Button title={t('back')} onPress={() => router.back()} />
       <Text accessibilityRole="header">{t(type === 'cat' ? 'pet.titleCat' : 'pet.titleDog')}</Text>
 
       {(['dog', 'cat'] as const).map((option) => (

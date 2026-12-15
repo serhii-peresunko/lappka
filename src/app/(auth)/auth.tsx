@@ -1,8 +1,11 @@
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
-import { Alert, Platform, type TextInputInstance } from 'react-native';
+import { Alert, Platform, Pressable, View, type TextInputInstance } from 'react-native';
 
-import { Field, Screen } from '@/components/plain';
+import { SymbolView } from 'expo-symbols';
+
+import { GoogleMark } from '@/components/google-mark';
+import { ActionButton, Field, Screen, Title } from '@/components/plain';
 import { Button, Text } from '@/components/text';
 import { useI18n } from '@/i18n';
 import { AuthFailure } from '@/lib/auth';
@@ -19,12 +22,14 @@ const MIN_PASSWORD = 8;
 // Read only under __DEV__, so a release build drops both values.
 const TEST_LOGIN =
   __DEV__ && process.env.EXPO_PUBLIC_TEST_EMAIL && process.env.EXPO_PUBLIC_TEST_PASSWORD
-    ? { email: process.env.EXPO_PUBLIC_TEST_EMAIL, password: process.env.EXPO_PUBLIC_TEST_PASSWORD }
+    ? {
+        email: process.env.EXPO_PUBLIC_TEST_EMAIL,
+        password: process.env.EXPO_PUBLIC_TEST_PASSWORD,
+      }
     : null;
 
 /** One screen for everyone: sign in or create an account with Apple, Google or email. */
 export default function AuthScreen() {
-  const router = useRouter();
   const { t } = useI18n();
   const params = useLocalSearchParams<{ mode?: string }>();
   const { signIn, signUp } = useSession();
@@ -39,11 +44,7 @@ export default function AuthScreen() {
 
   const isSignUp = mode === 'sign-up';
 
-  const emailError = !email.trim()
-    ? t('auth.errEmailEmpty')
-    : !EMAIL.test(email.trim())
-      ? t('auth.errEmailInvalid')
-      : undefined;
+  const emailError = !email.trim() ? t('auth.errEmailEmpty') : !EMAIL.test(email.trim()) ? t('auth.errEmailInvalid') : undefined;
   const passwordError = !password
     ? t('auth.errPasswordEmpty')
     : isSignUp && password.length < MIN_PASSWORD
@@ -82,54 +83,112 @@ export default function AuthScreen() {
   }
 
   return (
-    <Screen>
-      <Button title={t('back')} onPress={() => router.back()} />
-      <Text accessibilityRole="header">{isSignUp ? t('auth.titleSignUp') : t('auth.titleSignIn')}</Text>
-      <Field
-        label={t('auth.email')}
-        placeholder={t('auth.emailPlaceholder')}
-        value={email}
-        onChangeText={setEmail}
-        error={submitted ? emailError : undefined}
-        keyboardType="email-address"
-        autoCapitalize="none"
-        autoComplete="email"
-        textContentType="emailAddress"
-        returnKeyType="next"
-        onSubmitEditing={() => passwordRef.current?.focus()}
-      />
-      <Field
-        ref={passwordRef}
-        label={t('auth.password')}
-        placeholder={isSignUp ? t('auth.passwordPlaceholderUp', { n: MIN_PASSWORD }) : t('auth.passwordPlaceholderIn')}
-        value={password}
-        onChangeText={setPassword}
-        error={submitted ? passwordError : undefined}
-        secureTextEntry={!showPassword}
-        autoCapitalize="none"
-        autoCorrect={false}
-        autoComplete={isSignUp ? 'new-password' : 'current-password'}
-        textContentType={isSignUp ? 'newPassword' : 'password'}
-        returnKeyType="go"
-        onSubmitEditing={submit}
-      />
-      <Button title={t(showPassword ? 'auth.hidePassword' : 'auth.showPassword')} onPress={() => setShowPassword((value) => !value)} />
-      <Button title={isSignUp ? t('auth.createAccount') : t('auth.signIn')} disabled={pending !== null} onPress={submit} />
+    <Screen gap={28}>
+      <Title>{isSignUp ? t('auth.titleSignUp') : t('auth.titleSignIn')}</Title>
+      <View style={{ gap: 20 }}>
+        <Field
+          label={t('auth.email')}
+          placeholder={t('auth.emailPlaceholder')}
+          value={email}
+          onChangeText={setEmail}
+          error={submitted ? emailError : undefined}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          autoComplete="email"
+          textContentType="emailAddress"
+          returnKeyType="next"
+          onSubmitEditing={() => passwordRef.current?.focus()}
+        />
+        <Field
+          ref={passwordRef}
+          trailing={
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t(showPassword ? 'auth.hidePassword' : 'auth.showPassword')}
+              hitSlop={8}
+              onPress={() => setShowPassword((value) => !value)}
+              style={{ padding: 12 }}
+            >
+              <SymbolView name={showPassword ? 'eye.slash' : 'eye'} tintColor="#6B6B6B" size={22} />
+            </Pressable>
+          }
+          label={t('auth.password')}
+          placeholder={isSignUp ? t('auth.passwordPlaceholderUp', { n: MIN_PASSWORD }) : t('auth.passwordPlaceholderIn')}
+          value={password}
+          onChangeText={setPassword}
+          error={submitted ? passwordError : undefined}
+          secureTextEntry={!showPassword}
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete={isSignUp ? 'new-password' : 'current-password'}
+          textContentType={isSignUp ? 'newPassword' : 'password'}
+          returnKeyType="go"
+          onSubmitEditing={submit}
+        />
+        <ActionButton filled title={isSignUp ? t('auth.createAccount') : t('auth.signIn')} disabled={pending !== null} onPress={submit} />
+      </View>
 
-      <Text>{t('or')}</Text>
-      {/* Sign in with Apple is iOS-first, so Android shows Google and email only. */}
-      {Platform.OS !== 'android' ? <Button title={isSignUp ? t('auth.appleUp') : t('auth.appleIn')} disabled={pending !== null} onPress={() => run('apple')} /> : null}
-      <Button title={isSignUp ? t('auth.googleUp') : t('auth.googleIn')} disabled={pending !== null} onPress={() => run('google')} />
+      <View style={{ gap: 12 }}>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 12,
+            marginBottom: 4,
+          }}
+        >
+          <View style={{ flex: 1, height: 1, backgroundColor: '#D4D4D8' }} />
+          <Text style={{ color: '#6B6B6B' }}>{t('or')}</Text>
+          <View style={{ flex: 1, height: 1, backgroundColor: '#D4D4D8' }} />
+        </View>
+        {/* Sign in with Apple is iOS-first, so Android shows Google and email only. */}
+        {Platform.OS !== 'android' ? (
+          <ActionButton
+            icon={<SymbolView name="apple.logo" tintColor="#000000" size={20} />}
+            title={isSignUp ? t('auth.appleUp') : t('auth.appleIn')}
+            disabled={pending !== null}
+            onPress={() => run('apple')}
+          />
+        ) : null}
+        <ActionButton
+          icon={<GoogleMark size={20} />}
+          title={isSignUp ? t('auth.googleUp') : t('auth.googleIn')}
+          disabled={pending !== null}
+          onPress={() => run('google')}
+        />
+      </View>
 
-      <Text>{isSignUp ? t('auth.hasAccount') : t('auth.newHere')}</Text>
-      <Button
-        title={isSignUp ? t('auth.signIn') : t('auth.createAccount')}
-        onPress={() => {
-          setMode(isSignUp ? 'sign-in' : 'sign-up');
-          setSubmitted(false);
+      <View
+        style={{
+          flexDirection: 'row',
+          justifyContent: 'center',
+          alignItems: 'center',
+          gap: 6,
         }}
-      />
-      {TEST_LOGIN ? <Button title={t('auth.testSignIn')} onPress={() => run('email', TEST_LOGIN.email, TEST_LOGIN.password, false)} /> : null}
+      >
+        <Text style={{ color: '#6B6B6B' }}>{isSignUp ? t('auth.hasAccount') : t('auth.newHere')}</Text>
+        <Pressable
+          accessibilityRole="button"
+          hitSlop={8}
+          onPress={() => {
+            setMode(isSignUp ? 'sign-in' : 'sign-up');
+            setSubmitted(false);
+          }}
+        >
+          <Text
+            style={{
+              fontWeight: '600',
+              color: '#000000',
+              textDecorationLine: 'underline',
+            }}
+          >
+            {isSignUp ? t('auth.signIn') : t('auth.createAccount')}
+          </Text>
+        </Pressable>
+      </View>
+      {TEST_LOGIN ? (
+        <Button title={t('auth.testSignIn')} onPress={() => run('email', TEST_LOGIN.email, TEST_LOGIN.password, false)} />
+      ) : null}
     </Screen>
   );
 }

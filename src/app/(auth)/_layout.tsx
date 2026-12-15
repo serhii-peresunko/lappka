@@ -5,5 +5,10 @@ export const unstable_settings = {
 };
 
 export default function AuthLayout() {
-  return <Stack screenOptions={{ headerShown: false }} />;
+  // The system back arrow on every screen but the first.
+  return (
+    <Stack screenOptions={{ headerTitle: '', headerBackButtonDisplayMode: 'minimal', headerShadowVisible: false }}>
+      <Stack.Screen name="welcome" options={{ headerShown: false }} />
+    </Stack>
+  );
 }
