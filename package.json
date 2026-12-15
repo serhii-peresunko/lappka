@@ -4,7 +4,6 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/caveat": "^0.4.2",
-    "@expo-google-fonts/geist": "^0.4.2",
     "@expo-google-fonts/google-sans-flex": "^0.4.7",
     "@expo-google-fonts/onest": "^0.4.2",
     "@expo/ui": "~58.0.29",

@@ -2,33 +2,21 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Switch, View } from 'react-native';
 
+import { DateField } from '@/components/date-field';
 import { Button, Text } from '@/components/text';
 import { Field, Screen } from '@/components/plain';
+import { breedName, breedsFor } from '@/data/breeds';
 import { COUNTRY_CODES, countryName } from '@/data/countries';
 import { useTask } from '@/hooks/use-task';
 import { useI18n } from '@/i18n';
+import { toIso } from '@/lib/dates';
 import { ensureReminderPermission } from '@/lib/reminders';
 import { useSession, type PetSex, type PetType } from '@/providers/session';
 
 const MAX_YEARS = 30;
-
-/** "15022024" -> "15.02.2024": keeps only digits and inserts the dots while typing. */
-function formatBirthDate(input: string) {
-  const digits = input.replace(/\D/g, '').slice(0, 8);
-  return [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4, 8)].filter(Boolean).join('.');
-}
-
-/** "15.02.2024" -> "2024-02-15", or null when it is not a real date or lies in the future. */
-function parseBirthDate(text: string): string | null {
-  const match = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(text);
-  if (!match) return null;
-  const [, dd, mm, yyyy] = match;
-  const date = new Date(Number(yyyy), Number(mm) - 1, Number(dd));
-  const real =
-    date.getFullYear() === Number(yyyy) && date.getMonth() === Number(mm) - 1 && date.getDate() === Number(dd);
-  if (!real || date > new Date() || Number(yyyy) < 1990) return null;
-  return `${yyyy}-${mm}-${dd}`;
-}
+const EARLIEST_BIRTH = new Date(1990, 0, 1);
+/** Noon, so the day never shifts with the time zone. */
+const dayOf = (iso: string | null) => (iso ? new Date(`${iso}T12:00:00`) : null);
 
 const digitsOnly = (text: string) => text.replace(/\D/g, '').slice(0, 2);
 
@@ -41,26 +29,26 @@ export default function AddPetScreen() {
 
   const { pending, run } = useTask();
   const [name, setName] = useState('');
+  const [breed, setBreed] = useState('');
+  const [pickingBreed, setPickingBreed] = useState(false);
+  const [breedSearch, setBreedSearch] = useState('');
   const [sex, setSex] = useState<PetSex | null>(null);
   const [knowsBirthDate, setKnowsBirthDate] = useState(true);
-  const [birth, setBirth] = useState('');
+  const [birthDate, setBirthDate] = useState<string | null>(null);
   const [years, setYears] = useState('');
   const [months, setMonths] = useState('');
-  const [lastVaccine, setLastVaccine] = useState('');
+  const [lastVaccineDate, setLastVaccineDate] = useState<string | null>(null);
   const [chipped, setChipped] = useState(false);
   const [country, setCountry] = useState('UA');
   const [pickingCountry, setPickingCountry] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
-  const birthDate = parseBirthDate(birth);
   const approxAgeMonths = Number(years || 0) * 12 + Number(months || 0);
 
-  const lastVaccineDate = parseBirthDate(lastVaccine);
-
   const errors = {
-    lastVaccine: lastVaccine && !lastVaccineDate ? t('pet.errLastVaccine') : undefined,
     name: name.trim() ? undefined : t(type === 'cat' ? 'pet.errNameCat' : 'pet.errNameDog'),
     sex: sex ? undefined : t('pet.errSex'),
+    breed: breed ? undefined : t('pet.errBreed'),
     age: knowsBirthDate
       ? birthDate
         ? undefined
@@ -86,8 +74,7 @@ export default function AddPetScreen() {
         sex,
         birthDate: knowsBirthDate ? birthDate : null,
         approxAgeMonths: knowsBirthDate ? null : approxAgeMonths,
-        // Not asked when a pet is added.
-        breed: '',
+        breed,
         bio: '',
         instagram: null,
         photo: null,
@@ -102,7 +89,14 @@ export default function AddPetScreen() {
     });
   }
 
-  const firstError = [errors.sex, errors.name, errors.age, errors.lastVaccine].find(Boolean);
+  const query = breedSearch.trim().toLowerCase();
+  // "Mixed breed" stays first; the rest go by the name shown, which differs by language.
+  const [mixed, ...purebred] = breedsFor(type);
+  const breeds = [mixed, ...purebred.sort((x, y) => breedName(x, lang).localeCompare(breedName(y, lang), lang))].filter((item) =>
+    breedName(item, lang).toLowerCase().includes(query),
+  );
+
+  const firstError = [errors.sex, errors.name, errors.breed, errors.age].find(Boolean);
   const shown = (field?: string) => (submitted ? field : undefined);
 
   return (
@@ -115,7 +109,11 @@ export default function AddPetScreen() {
           <Button
             key={option}
             title={`${type === option ? '● ' : '○ '}${t(option)}`}
-            onPress={() => setType(option)}
+            onPress={() => {
+              // A dog's breed means nothing for a cat.
+              if (option !== type) setBreed('');
+              setType(option);
+            }}
           />
         ))}
       </View>
@@ -138,8 +136,35 @@ export default function AddPetScreen() {
         maxLength={60}
       />
 
+      <Button title={`${t('pet.breed')}: ${breed ? breedName(breed, lang) : t('pet.chooseBreed')}`} onPress={() => setPickingBreed((value) => !value)} />
+      {shown(errors.breed) ? <Text>{errors.breed}</Text> : null}
+      {pickingBreed ? (
+        <>
+          <Field label={t('pet.searchBreeds')} value={breedSearch} onChangeText={setBreedSearch} autoCorrect={false} />
+          {breeds.map((item) => (
+            <Button
+              key={item}
+              title={`${item === breed ? '● ' : '○ '}${breedName(item, lang)}`}
+              onPress={() => {
+                setBreed(item);
+                setBreedSearch('');
+                setPickingBreed(false);
+              }}
+            />
+          ))}
+        </>
+      ) : null}
+
       {knowsBirthDate ? (
-        <Field label={t('pet.dob')} placeholder={t('datePlaceholder')} value={birth} onChangeText={(text) => setBirth(formatBirthDate(text))} error={shown(errors.age)} keyboardType="number-pad" maxLength={10} />
+        <DateField
+          label={t('pet.dob')}
+          mode="date"
+          value={dayOf(birthDate)}
+          minimumDate={EARLIEST_BIRTH}
+          maximumDate={new Date()}
+          onChange={(picked) => setBirthDate(toIso(picked))}
+          error={shown(errors.age)}
+        />
       ) : (
         <>
           <Field label={t('pet.years')} placeholder="0" value={years} onChangeText={(text) => setYears(digitsOnly(text))} keyboardType="number-pad" maxLength={2} />
@@ -167,7 +192,14 @@ export default function AddPetScreen() {
         <Switch accessibilityLabel={t('pet.chip')} value={chipped} onValueChange={setChipped} />
       </View>
 
-      <Field label={t('pet.lastVaccine')} placeholder={t('datePlaceholder')} value={lastVaccine} onChangeText={(text) => setLastVaccine(formatBirthDate(text))} error={shown(errors.lastVaccine)} keyboardType="number-pad" maxLength={10} />
+      <DateField
+        label={t('pet.lastVaccine')}
+        mode="date"
+        value={dayOf(lastVaccineDate)}
+        maximumDate={new Date()}
+        onChange={(picked) => setLastVaccineDate(toIso(picked))}
+        onClear={() => setLastVaccineDate(null)}
+      />
       <Text>{t('pet.lastVaccineHint')}</Text>
       {/* Repeated by the button: the field with the mistake may be off screen. */}
       {submitted && firstError ? <Text>{firstError}</Text> : null}

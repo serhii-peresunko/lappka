@@ -1,7 +1,11 @@
 import { Pressable, StyleSheet, Text as SystemText, type TextProps } from 'react-native';
 
 /** The app's typeface, loaded by the root layout under this name. */
-export const FONT = 'Geist';
+export const FONT = 'Onest';
+/** The medium weight, for names. */
+export const FONT_MEDIUM = 'Onest-Medium';
+/** The semibold weight, for event titles. */
+export const FONT_SEMIBOLD = 'Onest-SemiBold';
 
 export function Text({ style, ...props }: TextProps) {
   return <SystemText {...props} style={[styles.text, style]} />;

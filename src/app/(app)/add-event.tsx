@@ -1,17 +1,12 @@
-import DateTimePicker from '@react-native-community/datetimepicker';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Platform, View } from 'react-native';
+import { Alert, View } from 'react-native';
 
+import { DateField } from '@/components/date-field';
 import { Button, Text } from '@/components/text';
 import { Field, Screen } from '@/components/plain';
 import { useTask } from '@/hooks/use-task';
-import {
-  isoToInput,
-  parseDateInput,
-  todayIso,
-  toIso,
-} from '@/lib/dates';
+import { todayIso, toIso } from '@/lib/dates';
 import { ensureReminderPermission } from '@/lib/reminders';
 import { EVENT_KIND_ORDER, kindKey } from '@/lib/event-kinds';
 import { useI18n } from '@/i18n';
@@ -24,6 +19,8 @@ const timeToDate = (hhmm: string) => {
   date.setHours(h, m, 0, 0);
   return date;
 };
+/** Noon, so the day never shifts with the time zone. */
+const dayOf = (iso: string) => new Date(`${iso}T12:00:00`);
 const dateToTime = (date: Date) => `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 
 type RepeatMode = 'none' | 'daily' | 'weekly' | 'custom';
@@ -74,7 +71,7 @@ export default function AddEventScreen() {
   const { session, addEvent, updateEvent, removeEvent, events } = useSession();
   // With an id the form edits that event; without one it creates a new one.
   const editing = id ? events.find((item) => item.id === id) : undefined;
-  const { t, locale } = useI18n();
+  const { t } = useI18n();
 
   const { pending, run } = useTask();
   const pets = session?.pets ?? [];
@@ -84,13 +81,10 @@ export default function AddEventScreen() {
   // A vaccination keeps its own type on the list, so it can be added and edited as one.
   const kinds: EventKind[] = (editing?.kind ?? kindParam) === 'vaccine' ? ['vaccine', ...EVENT_KIND_ORDER] : EVENT_KIND_ORDER;
   const [kind, setKind] = useState<EventKind>(editing?.kind ?? kinds.find((value) => value === kindParam) ?? 'vet');
-  const [dateText, setDateText] = useState(isoToInput(editing?.date ?? dateParam ?? todayIso()));
+  const [date, setDate] = useState(editing?.date ?? dateParam ?? todayIso());
   // Empty while the event is a single day.
-  const [endText, setEndText] = useState(editing?.endDate ? isoToInput(editing.endDate) : '');
+  const [endDate, setEndDate] = useState(editing?.endDate ?? '');
   const [time, setTime] = useState(editing?.time ?? '');
-  const [pickingEnd, setPickingEnd] = useState(false);
-  const [pickingTime, setPickingTime] = useState(false);
-  const [pickingDate, setPickingDate] = useState(false);
   const [pickingRepeat, setPickingRepeat] = useState(false);
   const [pickingReminder, setPickingReminder] = useState(false);
   const [reminderMode, setReminderMode] = useState<ReminderMode>(() => reminderModeOf(editing?.reminder));
@@ -110,19 +104,12 @@ export default function AddEventScreen() {
     if (mode !== 'none' && !(await ensureReminderPermission())) Alert.alert(t('event.reminder'), t('reminder.denied'));
   }
 
-  const date = parseDateInput(dateText);
-  // The picker works with a real date; the form keeps the day as DD.MM.YYYY text.
-  const pickedDate = new Date(`${date ?? todayIso()}T12:00:00`);
-  const endDate = endText ? parseDateInput(endText) : null;
   // The period ends on the first day or later; the start can be moved past an end chosen before.
-  const periodError = endText && date && (!endDate || endDate < date) ? t('event.errPeriod') : undefined;
-  const errors = {
-    date: date ? undefined : t('event.errDate'),
-  };
+  const periodError = endDate && endDate < date ? t('event.errPeriod') : undefined;
 
   async function save() {
-    if (errors.date || !date || periodError || !pet) return;
-    const fields = { petId: pet.id, description: description.trim(), kind, date, endDate: endDate === date ? null : endDate, time: time || null, repeat: repeatFor(repeatMode, custom), reminder };
+    if (periodError || !pet) return;
+    const fields = { petId: pet.id, description: description.trim(), kind, date, endDate: !endDate || endDate === date ? null : endDate, time: time || null, repeat: repeatFor(repeatMode, custom), reminder };
     // The sheet closes only once the server has the event; on a failure the form stays filled.
     if (await run(() => (editing ? updateEvent(editing.id, fields) : addEvent(fields)))) router.back();
   }
@@ -167,10 +154,7 @@ export default function AddEventScreen() {
 
   if (session && pets.length === 0) return <Redirect href="/add-pet" />;
 
-  const toggle = (which: 'date' | 'end' | 'time' | 'repeat' | 'reminder') => {
-    setPickingEnd((open) => which === 'end' && !open);
-    setPickingDate((open) => which === 'date' && !open);
-    setPickingTime((open) => which === 'time' && !open);
+  const toggle = (which: 'repeat' | 'reminder') => {
     setPickingRepeat((open) => which === 'repeat' && !open);
     setPickingReminder((open) => which === 'reminder' && !open);
   };
@@ -192,80 +176,38 @@ export default function AddEventScreen() {
         <Button key={value} title={`${mark(value === kind)}${t(kindKey(value))}`} onPress={() => setKind(value)} />
       ))}
 
-      <Button title={`${t('event.date')}: ${dateText}`} onPress={() => toggle('date')} />
-      {pickingDate ? (
-        <DateTimePicker
-          mode="date"
-          locale={locale}
-          display={Platform.OS === 'ios' ? 'inline' : 'default'}
-          value={pickedDate}
-          onValueChange={(_, picked) => setDateText(isoToInput(toIso(picked)))}
-          onDismiss={() => setPickingDate(false)}
-        />
-      ) : null}
-
-      <Button
-        title={`${t('event.time')}: ${time || t('event.allDay')}`}
-        onPress={() => {
-          if (!time) setTime('09:00');
-          toggle('time');
-        }}
+      <DateField label={t('event.date')} mode="date" value={dayOf(date)} onChange={(picked) => setDate(toIso(picked))} />
+      <DateField
+        label={t('event.time')}
+        mode="time"
+        value={time ? timeToDate(time) : null}
+        initial={timeToDate('09:00')}
+        emptyTitle={t('event.allDay')}
+        onChange={(picked) => setTime(dateToTime(picked))}
+        onClear={() => setTime('')}
+        clearTitle={t('event.clearTime')}
       />
-      {time ? (
-        <Button
-          title={t('event.clearTime')}
-          onPress={() => {
-            setTime('');
-            setPickingTime(false);
-          }}
+      {endDate ? (
+        <DateField
+          label={t('event.until')}
+          mode="date"
+          value={dayOf(endDate)}
+          minimumDate={dayOf(date)}
+          onChange={(picked) => setEndDate(toIso(picked))}
+          onClear={() => setEndDate('')}
+          clearTitle={t('event.clearPeriod')}
+          error={periodError}
         />
-      ) : null}
-      {pickingTime ? (
-        <DateTimePicker
-          mode="time"
-          locale={locale}
-          is24Hour
-          display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-          value={timeToDate(time || '09:00')}
-          onValueChange={(_, picked) => setTime(dateToTime(picked))}
-          onDismiss={() => setPickingTime(false)}
-        />
-      ) : null}
-
-      {endText ? (
-        <>
-          <Button title={`${t('event.until')}: ${endText}`} onPress={() => toggle('end')} />
-          <Button
-            title={t('event.clearPeriod')}
-            onPress={() => {
-              setEndText('');
-              setPickingEnd(false);
-            }}
-          />
-        </>
       ) : (
         <Button
           title={t('event.addPeriod')}
           onPress={() => {
-            const next = new Date(pickedDate);
+            const next = dayOf(date);
             next.setDate(next.getDate() + 1);
-            setEndText(isoToInput(toIso(next)));
-            toggle('end');
+            setEndDate(toIso(next));
           }}
         />
       )}
-      {pickingEnd ? (
-        <DateTimePicker
-          mode="date"
-          locale={locale}
-          display={Platform.OS === 'ios' ? 'inline' : 'default'}
-          minimumDate={pickedDate}
-          value={new Date(`${endDate ?? date ?? todayIso()}T12:00:00`)}
-          onValueChange={(_, picked) => setEndText(isoToInput(toIso(picked)))}
-          onDismiss={() => setPickingEnd(false)}
-        />
-      ) : null}
-      {periodError ? <Text>{periodError}</Text> : null}
 
       <Field label={t('event.descLabel')} placeholder={t('event.descPlaceholder')} value={description} onChangeText={setDescription} autoCapitalize="sentences" maxLength={500} multiline />
 

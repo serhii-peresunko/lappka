@@ -61,6 +61,7 @@ export default function PetScreen() {
       <Text>{`${t('petProfile.chip')}: ${t(pet.chipped ? 'petId.chipped' : 'petId.notChipped')}`}</Text>
       {pet.instagram ? <Text>{`${t('petId.instagram')}: @${pet.instagram}`}</Text> : null}
       {pet.bio ? <Text>{`${t('petId.about')}: ${pet.bio}`}</Text> : null}
+      <Button title={t('petMenu.addCoOwner')} onPress={() => Alert.alert(t('petMenu.addCoOwner'), t('petMenu.coOwnerSoon'), [{ text: t('petMenu.ok') }])} />
       <Button title={t(`petMenu.${action}` as const)} disabled={removal.pending} onPress={askRemove} />
     </Screen>
   );

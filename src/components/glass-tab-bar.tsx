@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TabIcon, type TabName } from '@/components/tab-icon';
 import { useAddEvent } from '@/lib/add-event';
+import { MENU_ACTIVE, MENU_ADD } from '@/lib/theme';
 
 /** Room a scrolling tab screen leaves at its end, so the last line can be scrolled above the menu. */
 export const TAB_BAR_SPACE = 88;
@@ -46,7 +47,7 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab }: Prop
               }}>
               <View style={[styles.circle, selected && styles.selected]}>
                 {route.name === 'add' ? (
-                  // Adding an event is the main action: a white plus on a filled black circle, bigger than the other icons.
+                  // Adding an event is the main action: a white plus on a filled black circle, the same size as the open tab's disc.
                   <View style={styles.add}>
                     <TabIcon name="add" color="#FFFFFF" />
                   </View>
@@ -65,11 +66,11 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab }: Prop
 const styles = StyleSheet.create({
   // Only as wide as its icons, in the middle of the screen.
   place: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
-  bar: { flexDirection: 'row', borderRadius: 32, padding: 6, gap: 8 },
+  bar: { flexDirection: 'row', borderRadius: 32, padding: 6, gap: 6 },
   // Android and iOS before 26 have no glass: a see-through white stands in.
   noGlass: { backgroundColor: 'rgba(255, 255, 255, 0.85)' },
   item: { alignItems: 'center', justifyContent: 'center' },
   circle: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
-  selected: { backgroundColor: '#D7D2B6' },
-  add: { width: 48, height: 48, borderRadius: 24, backgroundColor: '#000000', alignItems: 'center', justifyContent: 'center' },
+  selected: { backgroundColor: MENU_ACTIVE },
+  add: { width: 52, height: 52, borderRadius: 26, backgroundColor: MENU_ADD, alignItems: 'center', justifyContent: 'center' },
 });
