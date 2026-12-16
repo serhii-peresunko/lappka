@@ -252,7 +252,7 @@ export const en = {
   'petId.owner': 'Owner',
   'petId.about': 'About',
   'petId.noNotes': 'No notes yet.',
-  'petMenu.settings': 'Settings',
+  'petMenu.settings': 'Pet profile',
   'petMenu.addCoOwner': 'Add a co-owner',
   'petMenu.delete': 'Delete pet',
   'petMenu.deleteTitle': 'Delete this pet?',

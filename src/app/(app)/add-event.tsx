@@ -26,11 +26,11 @@ const timeToDate = (hhmm: string) => {
 };
 /** Noon, so the day never shifts with the time zone. */
 const dayOf = (iso: string) => new Date(`${iso}T12:00:00`);
-/** An hour after `hhmm` (at most 23:59), where an empty end time starts. */
-const afterHour = (hhmm: string) => {
+/** `minutes` after `hhmm`, at most 23:59: an event ends on the day it starts. */
+const later = (hhmm: string, minutes: number) => {
   const date = timeToDate(hhmm);
-  date.setHours(date.getHours() + 1);
-  return date.getDate() === new Date().getDate() ? date : timeToDate('23:59');
+  date.setMinutes(date.getMinutes() + minutes);
+  return date.getDate() === new Date().getDate() ? `${pad(date.getHours())}:${pad(date.getMinutes())}` : '23:59';
 };
 const dateToTime = (date: Date) => `${pad(date.getHours())}:${pad(date.getMinutes())}`;
 
@@ -111,6 +111,13 @@ export default function AddEventScreen() {
     // The first reminder asks the phone for permission to notify; a refusal is told once, not on every save.
     if (mode !== 'none' && !(await ensureReminderPermission())) Alert.alert(t('event.reminder'), t('reminder.denied'));
   }
+
+  const minutesOf = (hhmm: string) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3));
+  // A new start keeps the event as long as it was; an event without an end gets an hour.
+  const moveStart = (next: string) => {
+    setEndTime(later(next, time && endTime > time ? minutesOf(endTime) - minutesOf(time) : 60));
+    setTime(next);
+  };
 
   // The event ends after it starts.
   const endError = time && endTime && endTime <= time ? t('event.errEnd') : undefined;
@@ -195,38 +202,42 @@ export default function AddEventScreen() {
         </Chips>
       </Section>
 
-      <View style={{ gap: 12, padding: 16, borderRadius: 12, backgroundColor: c.card }}>
+      <View style={{ gap: 8, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 12, backgroundColor: c.card }}>
         <DateField label={t('event.date')} mode="date" value={dayOf(date)} onChange={(picked) => setDate(toIso(picked))} />
         <Divider />
-        <DateField
-          label={t('event.time')}
-          mode="time"
-          value={time ? timeToDate(time) : null}
-          initial={timeToDate('09:00')}
-          emptyTitle={t('event.allDay')}
-          onChange={(picked) => setTime(dateToTime(picked))}
-          onClear={() => {
-            setTime('');
-            setEndTime('');
-          }}
-          clearTitle={t('event.clearTime')}
-        />
-        {time ? (
-          <>
-            <Divider />
+        {/* One line for the whole period; the cross makes it an all-day event again. */}
+        <View style={{ gap: 8 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 36 }}>
+            <Text style={{ flex: 1, fontSize: 16 }}>{t('event.time')}</Text>
+            {/* Always a pair, "00:00 – 00:00" while nothing is chosen; a tap on either gives it a time. */}
+            <DateField bare label={t('event.time')} mode="time" value={time ? timeToDate(time) : null} initial={timeToDate('09:00')} emptyTitle="00:00" onChange={(picked) => moveStart(dateToTime(picked))} />
+            <Text style={{ color: c.muted }}>–</Text>
             <DateField
+              bare
               label={t('event.until')}
               mode="time"
               value={endTime ? timeToDate(endTime) : null}
-              initial={afterHour(time)}
-              emptyTitle={t('event.addEnd')}
-              onChange={(picked) => setEndTime(dateToTime(picked))}
-              onClear={() => setEndTime('')}
-              clearTitle={t('event.clearEnd')}
-              error={endError}
+              initial={timeToDate(later(time || '09:00', 60))}
+              emptyTitle="00:00"
+              onChange={(picked) => {
+                if (!time) setTime('09:00');
+                setEndTime(dateToTime(picked));
+              }}
             />
-          </>
-        ) : null}
+            {time ? (
+              <RoundButton
+                filled
+                label={t('event.clearTime')}
+                path="m5 5 6 6M11 5l-6 6"
+                onPress={() => {
+                  setTime('');
+                  setEndTime('');
+                }}
+              />
+            ) : null}
+          </View>
+          {endError ? <Text style={{ fontSize: 12, color: c.accent }}>{endError}</Text> : null}
+        </View>
       </View>
 
       <Field

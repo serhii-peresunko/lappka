@@ -8,9 +8,9 @@ import { EventCards } from '@/components/event-card';
 import { EventFilter } from '@/components/event-filter';
 import { NotificationBell } from '@/components/notification-bell';
 import { PetCard, SECTION_HEIGHT } from '@/components/pet-card';
+import { PetMenu } from '@/components/pet-menu';
 import { Screen } from '@/components/plain';
 import { Text } from '@/components/text';
-import { usePetMenu } from '@/hooks/use-pet-menu';
 import { useTask } from '@/hooks/use-task';
 import { useI18n } from '@/i18n';
 import { todayIso } from '@/lib/dates';
@@ -33,10 +33,11 @@ export default function HomeScreen() {
   const router = useRouter();
   const { session, events, setPetPhoto } = useSession();
   const task = useTask();
-  const openPetMenu = usePetMenu();
   // The events filter: one pet or all of them, and whether the ticked-off ones show.
   const [filter, setFilter] = useState<string | null>(null);
   const pets = session?.pets ?? [];
+  // The pet whose menu is open.
+  const [menuFor, setMenuFor] = useState<string | null>(null);
   const [showDone, setShowDone] = useState(false);
   const done = useDoneEvents();
   const upcoming = useMemo(
@@ -120,7 +121,7 @@ export default function HomeScreen() {
                 key={pet.id}
                 pet={pet}
                 onPress={() => router.push({ pathname: '/pet', params: { id: pet.id } })}
-                onMenu={() => openPetMenu(pet)}
+                onMenu={() => setMenuFor(pet.id)}
                 onAddPhoto={() => void changePhoto(pet.id)}
               />
             ))}
@@ -151,6 +152,7 @@ export default function HomeScreen() {
           </View>
         )}
       </View>
+      <PetMenu pet={pets.find((pet) => pet.id === menuFor) ?? null} onClose={() => setMenuFor(null)} />
     </Screen>
   );
 }

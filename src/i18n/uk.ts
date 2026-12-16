@@ -254,7 +254,7 @@ export const uk: Record<StringKey, string> = {
   'petId.owner': 'Власник',
   'petId.about': 'Про улюбленця',
   'petId.noNotes': 'Нотаток поки немає.',
-  'petMenu.settings': 'Налаштування',
+  'petMenu.settings': 'Профіль улюбленця',
   'petMenu.addCoOwner': 'Додати співвласника',
   'petMenu.delete': 'Видалити улюбленця',
   'petMenu.deleteTitle': 'Видалити улюбленця?',

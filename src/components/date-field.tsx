@@ -22,13 +22,15 @@ type Props = {
   onClear?: () => void;
   clearTitle?: string;
   error?: string;
+  /** Only the control, without the label, the clear link and the error: for a row that lays out its own. */
+  bare?: boolean;
 };
 
 /**
  * The system date or time field. iOS draws the field itself and opens its own calendar or wheel;
  * on Android the field is a button that opens the system dialog.
  */
-export function DateField({ label, mode, value, initial, emptyTitle, minimumDate, maximumDate, onChange, onClear, clearTitle, error }: Props) {
+export function DateField({ label, mode, value, initial, emptyTitle, minimumDate, maximumDate, onChange, onClear, clearTitle, error, bare }: Props) {
   const c = useColors();
   const { t, locale } = useI18n();
   const [open, setOpen] = useState(false);
@@ -52,11 +54,9 @@ export function DateField({ label, mode, value, initial, emptyTitle, minimumDate
     />
   );
 
-  return (
-    <View style={{ gap: 4 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 36 }}>
-        <Text style={{ fontSize: 16 }}>{label}</Text>
-        {!value ? (
+  const control = (
+    <>
+      {!value ? (
           <Pill
             title={emptyTitle ?? t(mode === 'date' ? 'date.choose' : 'date.chooseTime')}
             accessibilityLabel={`${label}: ${emptyTitle ?? t('date.choose')}`}
@@ -76,6 +76,23 @@ export function DateField({ label, mode, value, initial, emptyTitle, minimumDate
             onPress={() => setOpen(true)}
           />
         )}
+    </>
+  );
+  // Android's dialog is opened by mounting the picker; a bare field is only used for times, which need no sheet of our own.
+  if (bare) {
+    return (
+      <>
+        {control}
+        {!ios && open ? picker : null}
+      </>
+    );
+  }
+
+  return (
+    <View style={{ gap: 4 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 36 }}>
+        <Text style={{ fontSize: 16 }}>{label}</Text>
+        {control}
       </View>
       {value && onClear ? (
         <Pressable accessibilityRole="button" onPress={onClear} hitSlop={8} style={{ alignSelf: 'flex-end' }}>
