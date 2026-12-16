@@ -10,7 +10,7 @@ import { useAddEvent } from '@/lib/add-event';
 export const TAB_BAR_SPACE = 104;
 
 /** Tabs left out of the menu for now. Their screens stay; empty this list to bring them back. */
-const HIDDEN = ['stats', 'profile'];
+const HIDDEN = ['stats'];
 
 /** Thin line icons, the same weight and size for every tab. */
 function TabGlyph({ name, color, bold }: { name: string; color: string; bold: boolean }) {

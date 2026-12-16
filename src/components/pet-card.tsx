@@ -13,6 +13,12 @@ const AVATAR = 100;
 const RADIUS = 12;
 // How much of the avatar sticks out above the card.
 const OVERHANG = 30;
+const PLATE = 240;
+/** The height of a card with its overhang; the home sections keep it whether they have content or not. */
+export const SECTION_HEIGHT = OVERHANG + PLATE;
+
+// Two of the four grid columns: half of the content width (the screen minus its 20pt sides) less half a 12pt gutter.
+const useCardWidth = () => (useWindowDimensions().width - 40 - 12) / 2;
 
 type Props = { pet: Pet; onPress: () => void; onMenu: () => void; onAddPhoto: () => void };
 
@@ -20,12 +26,11 @@ type Props = { pet: Pet; onPress: () => void; onMenu: () => void; onAddPhoto: ()
 export function PetCard({ pet, onPress, onMenu, onAddPhoto }: Props) {
   const { t, lang } = useI18n();
   const [height, setHeight] = useState(AVATAR);
-  // Two of the four grid columns: half of the content width (the screen minus its 20pt sides) less half a 12pt gutter.
-  const width = (useWindowDimensions().width - 40 - 12) / 2;
+  const width = useCardWidth();
 
   return (
     <View style={{ width, paddingTop: OVERHANG }}>
-      <View style={{ minHeight: 240, borderRadius: RADIUS, backgroundColor: '#FFFFFF', padding: 16, paddingTop: 0 }}>
+      <View style={{ minHeight: PLATE, borderRadius: RADIUS, backgroundColor: '#FFFFFF', padding: 16, paddingTop: 0 }}>
         {/* Without a photo a tap on the gray dashed block adds one. */}
         <Pressable
           accessibilityRole="button"
@@ -44,16 +49,16 @@ export function PetCard({ pet, onPress, onMenu, onAddPhoto }: Props) {
             </View>
           )}
         </Pressable>
-        <Pressable accessibilityRole="button" onPress={onPress} style={{ alignItems: 'center', gap: 2 }}>
+        <Pressable accessibilityRole="button" onPress={onPress} style={{ alignItems: 'center' }}>
           <Text numberOfLines={1} style={{ fontSize: 24, fontWeight: '500', color: '#000000' }}>
             {pet.name}
           </Text>
-          {/* The breed breaks after its first word. Two lines are kept, filled from the bottom, so the dots stay 24pt below. */}
-          <View style={{ height: 30, justifyContent: 'flex-end' }}>
+          {/* One block with the name; a breed of two words breaks after the first. */}
+          {pet.breed ? (
             <Text numberOfLines={2} style={{ lineHeight: 15, textAlign: 'center', fontSize: 12, fontWeight: '500', color: '#000000', opacity: 0.5 }}>
-              {pet.breed ? breedName(pet.breed, lang).replace(' ', '\n') : ''}
+              {breedName(pet.breed, lang).replace(' ', '\n')}
             </Text>
-          </View>
+          ) : null}
         </Pressable>
         <Pressable
           accessibilityRole="button"

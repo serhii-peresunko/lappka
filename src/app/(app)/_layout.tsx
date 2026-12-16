@@ -20,6 +20,7 @@ export default function AppLayout() {
     // The system back arrow on the pushed screens.
     <Stack screenOptions={{ headerTitle: '', headerBackButtonDisplayMode: 'minimal', headerShadowVisible: false }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="profile" />
       <Stack.Screen name="pet" />
       <Stack.Screen name="add-pet" />
       <Stack.Screen name="events" />

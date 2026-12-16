@@ -1,3 +1,4 @@
+import { DEMO_DATA, demoEvents, demoPets } from '@/lib/demo-data';
 import { MAX_PETS } from '@/lib/pets';
 import { lastVaccinationEvent } from '@/lib/vaccination';
 import { useMemo, useState } from 'react';
@@ -17,8 +18,8 @@ export function useLocalSession(): SessionContextValue {
     let made = 0;
     const newId = () => `local-${Date.now()}-${made++}`;
     const start = (method: Session['method'], email?: string) => {
-      setEvents([]);
-      setSession({ method, email: email || 'demo@lappka.test', ownerName: '', pets: [] });
+      setEvents(DEMO_DATA ? demoEvents() : []);
+      setSession({ method, email: email || 'demo@lappka.test', ownerName: '', pets: DEMO_DATA ? demoPets() : [] });
     };
     return {
       signIn: async (method: Session['method'], email?: string) => start(method, email),
