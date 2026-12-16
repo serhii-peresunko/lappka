@@ -86,6 +86,8 @@ export type SessionContextValue = {
   /** Creates an account. 'confirm' means the user has to confirm their email first. Throws AuthFailure. */
   signUp: (method: AuthMethod, email?: string, password?: string) => Promise<'signed-in' | 'confirm'>;
   signOut: () => Promise<void>;
+  /** Deletes the account with its pets, events and photos, then signs out. Cannot be undone. */
+  deleteAccount: () => Promise<void>;
   /** Fetches the account again after a failure. */
   reload: () => void;
   // Everything below is saved on the server first; the app changes only when that worked, and throws if not.
@@ -182,6 +184,12 @@ function ServerSessionProvider({ children }: PropsWithChildren) {
     // "local" still signs this phone out when the server cannot be reached.
     await supabase.auth.signOut({ scope: 'local' });
   }, []);
+
+  const deleteAccount = useCallback(async () => {
+    if (!userId) throw new Error('Not signed in');
+    await api.deleteAccount(userId);
+    await supabase.auth.signOut({ scope: 'local' });
+  }, [userId]);
 
   const reload = useCallback(() => {
     setFailedFor(null);
@@ -281,8 +289,8 @@ function ServerSessionProvider({ children }: PropsWithChildren) {
   );
 
   const value = useMemo(
-    () => ({ status, session, signIn, signUp, signOut, reload, saveOwnerName, savePet, setPetPhoto, removePet, events, addEvent, updateEvent, removeEvent }),
-    [status, session, signIn, signUp, signOut, reload, saveOwnerName, savePet, setPetPhoto, removePet, events, addEvent, updateEvent, removeEvent]
+    () => ({ status, session, signIn, signUp, signOut, deleteAccount, reload, saveOwnerName, savePet, setPetPhoto, removePet, events, addEvent, updateEvent, removeEvent }),
+    [status, session, signIn, signUp, signOut, deleteAccount, reload, saveOwnerName, savePet, setPetPhoto, removePet, events, addEvent, updateEvent, removeEvent]
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

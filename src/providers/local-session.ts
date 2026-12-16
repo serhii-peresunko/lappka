@@ -33,6 +33,12 @@ export function useLocalSession(): SessionContextValue {
         setSession(null);
         setEvents([]);
       },
+      // Nothing is stored in this mode, so deleting is forgetting.
+      deleteAccount: async () => {
+        void cancelReminders();
+        setSession(null);
+        setEvents([]);
+      },
       reload: () => {},
       saveOwnerName: async (ownerName: string) => patch({ ownerName }),
       savePet: async (pet: Omit<Pet, 'id'>, lastVaccination?: string | null) => {

@@ -8,6 +8,7 @@ import { PetIcon } from '@/components/pet-icons';
 import { ActionButton, Field, Screen } from '@/components/plain';
 import { Text } from '@/components/text';
 import { breedName } from '@/data/breeds';
+import { useTask } from '@/hooks/use-task';
 import { useI18n } from '@/i18n';
 import { setThemeMode, useColors, useThemeMode } from '@/lib/theme';
 import { useSession } from '@/providers/session';
@@ -16,7 +17,8 @@ import { useSession } from '@/providers/session';
 export default function ProfileScreen() {
   const router = useRouter();
   const c = useColors();
-  const { session, signOut, saveOwnerName } = useSession();
+  const { session, signOut, deleteAccount, saveOwnerName } = useSession();
+  const { pending: deleting, run } = useTask();
   const { t, lang, setLang } = useI18n();
   const themeMode = useThemeMode();
   const [name, setName] = useState(session?.ownerName ?? '');
@@ -29,6 +31,12 @@ export default function ProfileScreen() {
     Alert.alert(t('settings.signOutTitle'), t('settings.signOutMessage'), [
       { text: t('petMenu.cancel'), style: 'cancel' },
       { text: t('settings.signOut'), style: 'destructive', onPress: () => void signOut() },
+    ]);
+
+  const askDelete = () =>
+    Alert.alert(t('settings.deleteTitle'), t('settings.deleteMessage'), [
+      { text: t('petMenu.cancel'), style: 'cancel' },
+      { text: t('settings.deleteConfirm'), style: 'destructive', onPress: () => void run(deleteAccount) },
     ]);
 
   const save = async () => {
@@ -113,6 +121,10 @@ export default function ProfileScreen() {
 
       <Pressable accessibilityRole="button" onPress={askSignOut} style={{ height: 52, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: c.card }}>
         <Text style={{ fontSize: 16, fontWeight: '500', color: c.accent }}>{t('settings.signOut')}</Text>
+      </Pressable>
+
+      <Pressable accessibilityRole="button" disabled={deleting} onPress={askDelete} style={{ height: 44, alignItems: 'center', justifyContent: 'center', opacity: deleting ? 0.4 : 1 }}>
+        <Text style={{ fontSize: 14, color: c.muted }}>{t('settings.deleteAccount')}</Text>
       </Pressable>
     </Screen>
   );

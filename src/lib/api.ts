@@ -193,3 +193,15 @@ export async function deleteEvent(id: string) {
   const { error } = await supabase.from('events').delete().eq('id', id);
   if (error) throw error;
 }
+
+/**
+ * Deletes the account with everything in it. The photos are listed first and removed only once the account
+ * is gone, so a failed deletion loses nothing; the sign-in token still allows it for the rest of its hour.
+ */
+export async function deleteAccount(userId: string) {
+  const photos = await supabase.storage.from(BUCKET).list(userId, { limit: 1000 });
+  if (photos.error) throw photos.error;
+  const { error } = await supabase.rpc('delete_my_account');
+  if (error) throw error;
+  if (photos.data.length) await supabase.storage.from(BUCKET).remove(photos.data.map((file) => `${userId}/${file.name}`));
+}
