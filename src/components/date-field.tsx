@@ -2,7 +2,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import { useState } from 'react';
 import { Modal, Platform, Pressable, View } from 'react-native';
 
-import { Button, Text } from '@/components/text';
+import { Text } from '@/components/text';
 import { useI18n } from '@/i18n';
 import { useColors } from '@/lib/theme';
 
@@ -53,11 +53,11 @@ export function DateField({ label, mode, value, initial, emptyTitle, minimumDate
   );
 
   return (
-    <View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Text>{label}</Text>
+    <View style={{ gap: 4 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 36 }}>
+        <Text style={{ fontSize: 16 }}>{label}</Text>
         {!value ? (
-          <Button
+          <Pill
             title={emptyTitle ?? t(mode === 'date' ? 'date.choose' : 'date.chooseTime')}
             accessibilityLabel={`${label}: ${emptyTitle ?? t('date.choose')}`}
             onPress={() => {
@@ -70,14 +70,18 @@ export function DateField({ label, mode, value, initial, emptyTitle, minimumDate
         ) : ios ? (
           picker
         ) : (
-          <Button
+          <Pill
             title={mode === 'date' ? value.toLocaleDateString(locale) : value.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
             accessibilityLabel={label}
             onPress={() => setOpen(true)}
           />
         )}
       </View>
-      {value && onClear ? <Button title={clearTitle ?? t('date.clear')} onPress={onClear} /> : null}
+      {value && onClear ? (
+        <Pressable accessibilityRole="button" onPress={onClear} hitSlop={8} style={{ alignSelf: 'flex-end' }}>
+          <Text style={{ fontSize: 12, color: c.muted }}>{clearTitle ?? t('date.clear')}</Text>
+        </Pressable>
+      ) : null}
       {!ios && open ? picker : null}
       {ios && open ? (
         <Modal transparent animationType="fade" onRequestClose={() => setOpen(false)}>
@@ -101,7 +105,21 @@ export function DateField({ label, mode, value, initial, emptyTitle, minimumDate
           </Pressable>
         </Modal>
       ) : null}
-      {error ? <Text>{error}</Text> : null}
+      {error ? <Text style={{ fontSize: 12, color: c.accent }}>{error}</Text> : null}
     </View>
+  );
+}
+
+/** The value, or what to tap to give one, in a grey pill. */
+function Pill({ title, accessibilityLabel, onPress }: { title: string; accessibilityLabel: string; onPress: () => void }) {
+  const c = useColors();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      onPress={onPress}
+      style={{ height: 36, justifyContent: 'center', paddingHorizontal: 12, borderRadius: 18, backgroundColor: c.fill }}>
+      <Text style={{ fontSize: 14, fontWeight: '500' }}>{title}</Text>
+    </Pressable>
   );
 }

@@ -8,7 +8,7 @@ import { GoogleMark } from '@/components/google-mark';
 import { ActionButton, Field, Screen, Title } from '@/components/plain';
 import { Button, Text } from '@/components/text';
 import { useI18n } from '@/i18n';
-import { AuthFailure } from '@/lib/auth';
+import { AuthFailure, sendPasswordReset } from '@/lib/auth';
 import type { StringKey } from '@/i18n/en';
 import { UI_ONLY } from '@/lib/ui-only';
 import { useSession, type AuthMethod } from '@/providers/session';
@@ -84,6 +84,20 @@ export default function AuthScreen() {
     run('email', email.trim(), password);
   }
 
+  async function forgot() {
+    if (emailError) {
+      setSubmitted(true);
+      return;
+    }
+    try {
+      if (!UI_ONLY) await sendPasswordReset(email.trim());
+      Alert.alert(t('auth.resetSentTitle'), t('auth.resetSentBody', { email: email.trim() }));
+    } catch (error) {
+      const code = error instanceof AuthFailure ? error.code : 'unknown';
+      Alert.alert(t('auth.failedTitle'), t(`auth.fail.${code}` as StringKey));
+    }
+  }
+
   return (
     <Screen gap={28}>
       <Title gap={28}>{isSignUp ? t('auth.titleSignUp') : t('auth.titleSignIn')}</Title>
@@ -127,6 +141,11 @@ export default function AuthScreen() {
           returnKeyType="go"
           onSubmitEditing={submit}
         />
+        {isSignUp ? null : (
+          <Pressable accessibilityRole="button" onPress={forgot} hitSlop={8} style={{ alignSelf: 'flex-end', marginTop: -8 }}>
+            <Text style={{ fontSize: 14, color: c.muted }}>{t('auth.forgot')}</Text>
+          </Pressable>
+        )}
         <ActionButton filled title={isSignUp ? t('auth.createAccount') : t('auth.signIn')} disabled={pending !== null} onPress={submit} />
       </View>
 

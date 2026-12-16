@@ -72,6 +72,13 @@ export const uk: Record<StringKey, string> = {
   'auth.errEmailInvalid': 'Введіть дійсну адресу',
   'auth.errPasswordEmpty': 'Введіть пароль',
   'auth.errPasswordShort': 'Використайте щонайменше {n} символів',
+  'auth.forgot': 'Забули пароль?',
+  'auth.resetSentTitle': 'Перевірте пошту',
+  'auth.resetSentBody': 'Якщо для {email} є акаунт, ми надіслали посилання. Відкрийте його на цьому телефоні.',
+  'reset.title': 'Новий пароль',
+  'reset.save': 'Зберегти пароль',
+  'reset.done': 'Пароль змінено',
+  'reset.badLink': 'Посилання застаріло або відкрите на іншому телефоні. Запросіть нове.',
   'auth.failedTitle': 'Щось пішло не так',
 
   // onboarding

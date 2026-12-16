@@ -61,13 +61,16 @@ function EventRow({ event }: { event: PetEvent }) {
   const { t } = useI18n();
   const open = useEventActions();
   const done = useDoneEvents();
-  const pet = useSession().session?.pets.find((item) => item.id === event.petId);
+  const pets = useSession().session?.pets ?? [];
+  const pet = pets.find((item) => item.id === event.petId);
   // Ticked on screen but not saved yet, so the tick can be seen before the card goes.
   const [ticking, setTicking] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(null);
   const saved = done.has(doneKey(event));
   const checked = saved || ticking;
   const time = event.time ? [event.time, event.endTime].filter(Boolean).join('-') : t('event.allDay');
+  // With one pet its name on every card would only be noise.
+  const details = [time, pets.length > 1 ? pet?.name : undefined, event.description].filter(Boolean).join(' · ');
 
   const press = () => {
     if (ticking) {
@@ -128,8 +131,8 @@ function EventRow({ event }: { event: PetEvent }) {
           <Text numberOfLines={1} style={{ fontSize: 16, fontWeight: '500' }}>
             {t(kindKey(event.kind))}
           </Text>
-          <Text numberOfLines={1} style={{ fontSize: 12, fontWeight: '400', color: c.ink, opacity: 0.5 }}>
-            {time}
+          <Text numberOfLines={1} style={{ fontSize: 12, fontWeight: '400', color: c.ink, opacity: 0.6 }}>
+            {details}
           </Text>
         </View>
         <View style={{ width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: c.dark ? `${KINDS[event.kind].color}33` : KINDS[event.kind].pale }}>

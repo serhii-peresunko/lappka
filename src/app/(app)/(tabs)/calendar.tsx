@@ -4,7 +4,6 @@ import { Pressable, ScrollView, Switch, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { EventCards, KindIcon, KINDS } from '@/components/event-card';
-import { PetIcon } from '@/components/pet-icons';
 import { Screen } from '@/components/plain';
 import { Text } from '@/components/text';
 import { useI18n } from '@/i18n';
@@ -101,7 +100,8 @@ export default function CalendarScreen() {
                   {pet.photo ? (
                     <Image source={{ uri: pet.photo }} style={{ width: 44, height: 44 }} contentFit="cover" />
                   ) : (
-                    <PetIcon type={pet.type} color={c.muted} size={28} />
+                    // Two pets of a kind share an icon, so the initial tells them apart.
+                    <Text style={{ fontSize: 18, fontWeight: '600', color: c.muted }}>{pet.name.slice(0, 1).toUpperCase()}</Text>
                   )}
                 </View>
               </Pressable>

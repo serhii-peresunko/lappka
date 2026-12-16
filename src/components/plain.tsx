@@ -12,6 +12,7 @@ import { isoToInput } from '@/lib/dates';
 import { doneKey, toggleDone, useDoneEvents } from '@/lib/done-events';
 import { kindKey } from '@/lib/event-kinds';
 import { useSession, type PetEvent } from '@/providers/session';
+import { fontFamily } from '@/lib/fonts';
 import { useColors } from '@/lib/theme';
 
 // No design here on purpose: system controls and only the layout needed to use them.
@@ -71,6 +72,7 @@ export function Field({
           selectionColor={c.ink}
           style={[
             {
+              fontFamily: fontFamily('400'),
               minHeight: 52,
               paddingLeft: 16,
               paddingRight: trailing ? 56 : 16,

@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { Field, Screen } from '@/components/plain';
-import { Button, Text } from '@/components/text';
+import { ActionButton, Field, Screen, Title } from '@/components/plain';
 import { useTask } from '@/hooks/use-task';
 import { useI18n } from '@/i18n';
 import { useSession } from '@/providers/session';
@@ -23,7 +22,7 @@ export default function OwnerScreen() {
 
   return (
     <Screen>
-      <Text accessibilityRole="header" style={{ marginBottom: 4 }}>{t('owner.title')}</Text>
+      <Title>{t('owner.title')}</Title>
       <Field
         label={t('owner.label')}
         placeholder={t('owner.placeholder')}
@@ -37,7 +36,7 @@ export default function OwnerScreen() {
         returnKeyType="done"
         onSubmitEditing={next}
       />
-      <Button title={t('continue')} disabled={pending} onPress={next} />
+      <ActionButton filled title={t('continue')} disabled={pending} onPress={next} />
     </Screen>
   );
 }

@@ -36,6 +36,11 @@ export const demoEvents = (): PetEvent[] => {
     ['training', 0, '18:00', 'Команда «поруч»'],
     ['grooming', 1, '12:00', 'Почистити вуха'],
     ['vet', 3, '16:00', 'Аналізи'],
+    ['medication', 0, '13:00', 'Омега-3'],
+    ['other', 0, '21:00', 'Прогулянка перед сном'],
+    ['grooming', 1, '15:00', 'Підстригти кігті'],
+    ['vaccine', 2, '12:30', 'Щеплення від лептоспірозу'],
+    ['training', 5, '17:30', 'Заняття з кінологом'],
   ];
   const secondRows: typeof rows = [
     ['vaccine', 0, '10:00', 'Друге щеплення'],
@@ -46,6 +51,10 @@ export const demoEvents = (): PetEvent[] => {
     ['other', 0, '20:00', 'Вечірня прогулянка'],
     ['medication', 2, '09:30', 'Краплі від кліщів'],
     ['other', 3, '11:00', 'Новий нашийник'],
+    ['vet', 0, '15:30', 'Огляд вух'],
+    ['grooming', 0, '17:00', 'Купання'],
+    ['training', 1, '09:00', 'Команда «сидіти»'],
+    ['other', 4, null, 'Купити іграшку'],
   ];
   const toEvents = (list: typeof rows, petId: string, prefix: string) =>
     list.map(([kind, inDays, time, description], index) => {

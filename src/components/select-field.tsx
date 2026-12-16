@@ -6,6 +6,7 @@ import { SymbolView } from 'expo-symbols';
 import { PickerRow } from '@/components/plain';
 import { Button, Text } from '@/components/text';
 import { useI18n } from '@/i18n';
+import { fontFamily } from '@/lib/fonts';
 import { useColors } from '@/lib/theme';
 
 type Option = { value: string; label: string };
@@ -81,7 +82,7 @@ export function SelectField({
               value={query}
               onChangeText={setQuery}
               clearButtonMode="while-editing"
-              style={{ flex: 1, fontSize: 17, color: c.ink }}
+              style={{ flex: 1, fontSize: 17, color: c.ink, fontFamily: fontFamily('400') }}
             />
           </View>
           <FlatList

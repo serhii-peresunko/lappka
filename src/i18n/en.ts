@@ -70,6 +70,13 @@ export const en = {
   'auth.errEmailInvalid': 'Enter a valid email',
   'auth.errPasswordEmpty': 'Enter your password',
   'auth.errPasswordShort': 'Use at least {n} characters',
+  'auth.forgot': 'Forgot password?',
+  'auth.resetSentTitle': 'Check your email',
+  'auth.resetSentBody': 'If {email} has an account, we sent it a link. Open it on this phone.',
+  'reset.title': 'New password',
+  'reset.save': 'Save password',
+  'reset.done': 'Password changed',
+  'reset.badLink': 'This link has expired or was opened on another phone. Ask for a new one.',
   'auth.failedTitle': 'Something went wrong',
 
   // onboarding

@@ -126,10 +126,8 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab }: Prop
                 borderRadius: 28,
                 alignItems: 'center',
                 justifyContent: 'center',
-                backgroundColor: isAdd ? c.ink : 'transparent',
-                // The tab you are on is ringed, so it is not taken for the filled "add" button.
-                borderWidth: 1,
-                borderColor: selected && !isAdd ? c.ink : 'transparent',
+                // The tab you are on has the same grey as the picked day in the calendar.
+                backgroundColor: isAdd ? c.ink : selected ? c.selectedDay : 'transparent',
               }}
             >
               <TabGlyph name={route.name} color={color} bold={isAdd} />

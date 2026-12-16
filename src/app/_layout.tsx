@@ -1,8 +1,10 @@
+import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
 import { SessionGate } from '@/components/session-gate';
 import { I18nProvider } from '@/i18n';
+import { FONT_FILES } from '@/lib/fonts';
 import { useColors } from '@/lib/theme';
 import { SessionProvider, useSession } from '@/providers/session';
 
@@ -42,7 +44,11 @@ export default function RootLayout() {
   // Screens, headers and sheets take their colours from the navigation theme.
   const c = useColors();
   const base = c.dark ? DarkTheme : DefaultTheme;
+  // Nothing is drawn until the font is in, so no text jumps from one font to another; a failed load falls back to the system's.
+  const [loaded, failed] = useFonts(FONT_FILES);
   const theme = { ...base, colors: { ...base.colors, background: c.bg, card: c.bg, text: c.ink, primary: c.ink, border: c.line } };
+
+  if (!loaded && !failed) return null;
 
   return (
     <ThemeProvider value={theme}>

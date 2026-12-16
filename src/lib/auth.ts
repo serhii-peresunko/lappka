@@ -66,3 +66,20 @@ export async function signInWithProvider(provider: 'google' | 'apple'): Promise<
   if (exchanged.error) throw toFailure(exchanged.error);
   return true;
 }
+
+/** Emails a link that opens the app on the new-password screen. Supabase answers the same for an unknown address. */
+export async function sendPasswordReset(email: string) {
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: Linking.createURL('reset-password') });
+  if (error) throw toFailure(error);
+}
+
+/** Trades the code from the reset link for a sign-in; it works on the phone that asked for the link. */
+export async function openRecovery(code: string) {
+  const { error } = await supabase.auth.exchangeCodeForSession(code);
+  if (error) throw toFailure(error);
+}
+
+export async function setNewPassword(password: string) {
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) throw toFailure(error);
+}

@@ -47,7 +47,7 @@ const light = {
   /** Empty avatars and pills inside a card. */
   fill: '#EBEBEB',
   /** The pale yellow of what is picked. */
-  highlight: '#000000', onHighlight: '#FFFFFF', selectedDay: '#E4E4E7',
+  highlight: '#000000', onHighlight: '#FFFFFF', selectedDay: '#EAEAEC',
   accent: '#E5322D',
   dots: 'rgba(0,0,0,0.33)',
   switchOn: '#000000',

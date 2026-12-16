@@ -1,16 +1,21 @@
+import { Image } from 'expo-image';
 import { Redirect, useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
-import { Alert } from 'react-native';
+import { useState, type PropsWithChildren, type ReactNode } from 'react';
+import { Alert, Pressable, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 
 import { DateField } from '@/components/date-field';
-import { Choice, Field, Screen } from '@/components/plain';
-import { Button, Text } from '@/components/text';
+import { KindIcon } from '@/components/event-card';
+import { PetIcon } from '@/components/pet-icons';
+import { ActionButton, Field, Screen } from '@/components/plain';
+import { Text } from '@/components/text';
 import { useTask } from '@/hooks/use-task';
 import { todayIso, toIso } from '@/lib/dates';
 import { ensureReminderPermission } from '@/lib/reminders';
 import { EVENT_KIND_ORDER, kindKey } from '@/lib/event-kinds';
 import { useI18n } from '@/i18n';
 import { useSession, type EventKind, type Repeat } from '@/providers/session';
+import { useColors } from '@/lib/theme';
 
 const pad = (n: number) => String(n).padStart(2, '0');
 const timeToDate = (hhmm: string) => {
@@ -73,6 +78,7 @@ function customReminderOf(minutes: number | null | undefined): { amount: string;
 /** Add an event to the calendar: its type, day (and time or period), description, repeat and reminder. */
 export default function AddEventScreen() {
   const router = useRouter();
+  const c = useColors();
   const { date: dateParam, id, kind: kindParam, petId: petParam } = useLocalSearchParams<{ date?: string; id?: string; kind?: string; petId?: string }>();
   const { session, addEvent, updateEvent, removeEvent, events } = useSession();
   // With an id the form edits that event; without one it creates a new one.
@@ -154,46 +160,74 @@ export default function AddEventScreen() {
   const openCustomReminder = reminderMode === 'custom';
 
   return (
-    <Screen>
-      <Button title={t('close')} onPress={() => router.back()} />
-      <Text accessibilityRole="header" style={{ marginBottom: 4 }}>{t(editing ? 'event.editTitle' : 'event.title')}</Text>
+    <Screen gap={20}>
+      {/* The screen's 20pt gap less 4 makes 16pt under the title. */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: -4 }}>
+        <Text accessibilityRole="header" style={{ flex: 1, fontSize: 24, fontWeight: '500' }}>
+          {t(editing ? 'event.editTitle' : 'event.title')}
+        </Text>
+        <RoundButton label={t('close')} path="m4 4 8 8M12 4l-8 8" onPress={() => router.back()} />
+      </View>
 
-      {pets.length > 1
-        ? pets.map((item) => <Choice key={item.id} label={item.name} selected={item.id === pet?.id} onPress={() => setPickedPet(item.id)} />)
-        : null}
-
-      <Text>{t('event.what', { name: pet?.name ?? '' })}</Text>
-      {kinds.map((value) => (
-        <Choice key={value} label={t(kindKey(value))} selected={value === kind} onPress={() => setKind(value)} />
-      ))}
-
-      <DateField label={t('event.date')} mode="date" value={dayOf(date)} onChange={(picked) => setDate(toIso(picked))} />
-      <DateField
-        label={t('event.time')}
-        mode="time"
-        value={time ? timeToDate(time) : null}
-        initial={timeToDate('09:00')}
-        emptyTitle={t('event.allDay')}
-        onChange={(picked) => setTime(dateToTime(picked))}
-        onClear={() => {
-          setTime('');
-          setEndTime('');
-        }}
-        clearTitle={t('event.clearTime')}
-      />
-      {time ? (
-        <DateField
-          label={t('event.until')}
-          mode="time"
-          value={endTime ? timeToDate(endTime) : null}
-          initial={afterHour(time)}
-          emptyTitle={t('event.addEnd')}
-          onChange={(picked) => setEndTime(dateToTime(picked))}
-          onClear={() => setEndTime('')}
-          clearTitle={t('event.clearEnd')}
-          error={endError}
-        />
+      {pets.length > 1 ? (
+        <Chips>
+          {pets.map((item) => (
+            <Chip
+              key={item.id}
+              label={item.name}
+              selected={item.id === pet?.id}
+              onPress={() => setPickedPet(item.id)}
+              icon={
+                <View style={{ width: 28, height: 28, borderRadius: 14, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: c.fill }}>
+                  {item.photo ? <Image source={{ uri: item.photo }} style={{ width: 28, height: 28 }} contentFit="cover" /> : <PetIcon type={item.type} color={c.muted} size={18} />}
+                </View>
+              }
+            />
+          ))}
+        </Chips>
       ) : null}
+
+      <Section title={t('event.what', { name: pet?.name ?? '' })}>
+        <Chips>
+          {kinds.map((value) => (
+            <Chip key={value} label={t(kindKey(value))} selected={value === kind} onPress={() => setKind(value)} icon={<KindIcon kind={value} size={16} />} />
+          ))}
+        </Chips>
+      </Section>
+
+      <View style={{ gap: 12, padding: 16, borderRadius: 12, backgroundColor: c.card }}>
+        <DateField label={t('event.date')} mode="date" value={dayOf(date)} onChange={(picked) => setDate(toIso(picked))} />
+        <Divider />
+        <DateField
+          label={t('event.time')}
+          mode="time"
+          value={time ? timeToDate(time) : null}
+          initial={timeToDate('09:00')}
+          emptyTitle={t('event.allDay')}
+          onChange={(picked) => setTime(dateToTime(picked))}
+          onClear={() => {
+            setTime('');
+            setEndTime('');
+          }}
+          clearTitle={t('event.clearTime')}
+        />
+        {time ? (
+          <>
+            <Divider />
+            <DateField
+              label={t('event.until')}
+              mode="time"
+              value={endTime ? timeToDate(endTime) : null}
+              initial={afterHour(time)}
+              emptyTitle={t('event.addEnd')}
+              onChange={(picked) => setEndTime(dateToTime(picked))}
+              onClear={() => setEndTime('')}
+              clearTitle={t('event.clearEnd')}
+              error={endError}
+            />
+          </>
+        ) : null}
+      </View>
 
       <Field
         label={t('event.descLabel')}
@@ -205,42 +239,114 @@ export default function AddEventScreen() {
         multiline
       />
 
-      <Text>{t('event.repeat')}</Text>
-      {REPEATS.map((item) => (
-        <Choice key={item.value} label={item.label} selected={item.value === repeatMode} onPress={() => setRepeatMode(item.value)} />
-      ))}
-      {openCustomRepeat ? (
-        <>
-          <Text>{`${t('repeat.every')} ${custom.every}`}</Text>
-          <Button title="−" onPress={() => setCustom((c) => ({ ...c, every: Math.max(1, c.every - 1) }))} />
-          <Button title="+" onPress={() => setCustom((c) => ({ ...c, every: Math.min(99, c.every + 1) }))} />
-          {UNITS.map((unit) => (
-            <Choice key={unit} label={t(`repeat.${unit}` as const)} selected={unit === custom.unit} onPress={() => setCustom((c) => ({ ...c, unit }))} />
+      <Section title={t('event.repeat')}>
+        <Chips>
+          {REPEATS.map((item) => (
+            <Chip key={item.value} label={item.label} selected={item.value === repeatMode} onPress={() => setRepeatMode(item.value)} />
           ))}
-        </>
-      ) : null}
+        </Chips>
+        {openCustomRepeat ? (
+          <View style={{ gap: 12, padding: 16, borderRadius: 12, backgroundColor: c.card }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Text style={{ flex: 1, fontSize: 16 }}>{`${t('repeat.every')} ${custom.every}`}</Text>
+              <RoundButton filled label="−" path="M3 8h10" onPress={() => setCustom((value) => ({ ...value, every: Math.max(1, value.every - 1) }))} />
+              <RoundButton filled label="+" path="M8 3v10M3 8h10" onPress={() => setCustom((value) => ({ ...value, every: Math.min(99, value.every + 1) }))} />
+            </View>
+            <Chips>
+              {UNITS.map((unit) => (
+                <Chip key={unit} inCard label={t(`repeat.${unit}` as const)} selected={unit === custom.unit} onPress={() => setCustom((value) => ({ ...value, unit }))} />
+              ))}
+            </Chips>
+          </View>
+        ) : null}
+      </Section>
 
-      <Text>{t('event.reminder')}</Text>
-      {REMINDERS.map((item) => (
-        <Choice key={item.value} label={item.value === 'custom' && openCustomReminder ? reminderLabel : item.label} selected={item.value === reminderMode} onPress={() => void chooseReminder(item.value)} />
-      ))}
-      {openCustomReminder ? (
-        <>
-          <Field
-            label={t('reminder.before')}
-            value={customReminder.amount}
-            onChangeText={(text) => setCustomReminder((c) => ({ ...c, amount: text.replace(/\D/g, '').slice(0, 5) }))}
-            keyboardType="number-pad"
-          />
-          {(['minutes', 'hours', 'days'] as const).map((unit) => (
-            <Choice key={unit} label={t(`reminder.${unit}` as const)} selected={unit === customReminder.unit} onPress={() => setCustomReminder((c) => ({ ...c, unit }))} />
+      <Section title={t('event.reminder')}>
+        <Chips>
+          {REMINDERS.map((item) => (
+            <Chip key={item.value} label={item.value === 'custom' && openCustomReminder ? reminderLabel : item.label} selected={item.value === reminderMode} onPress={() => void chooseReminder(item.value)} />
           ))}
-        </>
-      ) : null}
-      {reminderMode !== 'none' && !time ? <Text>{t('reminder.note')}</Text> : null}
+        </Chips>
+        {openCustomReminder ? (
+          <View style={{ gap: 12 }}>
+            <Field
+              label={t('reminder.before')}
+              value={customReminder.amount}
+              onChangeText={(text) => setCustomReminder((value) => ({ ...value, amount: text.replace(/\D/g, '').slice(0, 5) }))}
+              keyboardType="number-pad"
+            />
+            <Chips>
+              {(['minutes', 'hours', 'days'] as const).map((unit) => (
+                <Chip key={unit} label={t(`reminder.${unit}` as const)} selected={unit === customReminder.unit} onPress={() => setCustomReminder((value) => ({ ...value, unit }))} />
+              ))}
+            </Chips>
+          </View>
+        ) : null}
+        {reminderMode !== 'none' && !time ? <Text style={{ fontSize: 12, color: c.muted }}>{t('reminder.note')}</Text> : null}
+      </Section>
 
-      <Button title={t(editing ? 'event.saveChanges' : 'event.save')} disabled={pending} onPress={save} />
-      {editing ? <Button title={t('event.delete')} disabled={pending} onPress={askDelete} /> : null}
+      <View style={{ gap: 8 }}>
+        <ActionButton filled title={t(editing ? 'event.saveChanges' : 'event.save')} disabled={pending} onPress={save} />
+        {editing ? (
+          <Pressable accessibilityRole="button" disabled={pending} onPress={askDelete} style={{ height: 52, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: c.card }}>
+            <Text style={{ fontSize: 16, fontWeight: '500', color: c.accent }}>{t('event.delete')}</Text>
+          </Pressable>
+        ) : null}
+      </View>
     </Screen>
+  );
+}
+
+/** A named part of the form. */
+function Section({ title, children }: PropsWithChildren<{ title: string }>) {
+  return (
+    <View style={{ gap: 8 }}>
+      <Text accessibilityRole="header" style={{ fontSize: 16, fontWeight: '500' }}>
+        {title}
+      </Text>
+      {children}
+    </View>
+  );
+}
+
+/** Labels side by side, wrapping onto new lines. */
+function Chips({ children }: PropsWithChildren) {
+  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>{children}</View>;
+}
+
+/** One choice as a label; `inCard` when it lies on a card and needs a tint of its own. */
+function Chip({ label, selected, onPress, icon, inCard }: { label: string; selected: boolean; onPress: () => void; icon?: ReactNode; inCard?: boolean }) {
+  const c = useColors();
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityState={{ checked: selected }}
+      onPress={onPress}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 12, borderRadius: 18, backgroundColor: selected ? c.highlight : inCard ? c.fill : c.card }}>
+      {icon}
+      <Text style={{ fontSize: 14, fontWeight: '500', color: selected ? c.onHighlight : c.ink }}>{label}</Text>
+    </Pressable>
+  );
+}
+
+function Divider() {
+  const c = useColors();
+  return <View style={{ height: 1, backgroundColor: c.fill }} />;
+}
+
+/** A small round button with a drawn sign; `filled` when it lies on a card. */
+function RoundButton({ label, path, onPress, filled }: { label: string; path: string; onPress: () => void; filled?: boolean }) {
+  const c = useColors();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={onPress}
+      hitSlop={8}
+      style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: filled ? c.fill : c.card }}>
+      <Svg width={16} height={16} viewBox="0 0 16 16" fill="none" stroke={c.ink} strokeWidth={2} strokeLinecap="round">
+        <Path d={path} />
+      </Svg>
+    </Pressable>
   );
 }
