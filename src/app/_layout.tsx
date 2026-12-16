@@ -1,10 +1,12 @@
 import { useFonts } from 'expo-font';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
 
 import { SessionGate } from '@/components/session-gate';
 import { I18nProvider } from '@/i18n';
 import { FONT_FILES } from '@/lib/fonts';
+import { logAction } from '@/lib/log';
 import { useColors } from '@/lib/theme';
 import { SessionProvider, useSession } from '@/providers/session';
 
@@ -16,6 +18,10 @@ import { SessionProvider, useSession } from '@/providers/session';
  */
 function RootNavigator() {
   const { session } = useSession();
+
+  // Which screens are visited; a path carries no parameters, so no ids or typed text.
+  const path = usePathname();
+  useEffect(() => logAction('screen', path), [path]);
 
   const signedIn = session !== null;
   const needsOwner = signedIn && !session.ownerName;

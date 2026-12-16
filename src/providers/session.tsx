@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { lastVaccinationEvent } from '@/lib/vaccination';
 import * as api from '@/lib/api';
 import { MAX_PETS } from '@/lib/pets';
+import { logAction, logError } from '@/lib/log';
 import { cancelReminders } from '@/lib/reminders';
 import { signInWithEmail, signInWithProvider, signUpWithEmail, type AuthMethod } from '@/lib/auth';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
@@ -152,6 +153,7 @@ function ServerSessionProvider({ children }: PropsWithChildren) {
       },
       (error: unknown) => {
         console.warn('Could not load the account', error);
+        logError('load_account', error);
         if (!stale) setFailedFor(userId);
       }
     );
@@ -229,6 +231,7 @@ function ServerSessionProvider({ children }: PropsWithChildren) {
         patch(id, (current) => ({ events: [...current.events, ...added] }));
       } catch (error) {
         console.warn('Could not add the vaccination', error);
+        logError('add_vaccination', error);
       }
     },
     [requireAccount, patch]
@@ -300,7 +303,56 @@ function LocalSessionProvider({ children }: PropsWithChildren) {
   return <SessionContext.Provider value={useLocalSession()}>{children}</SessionContext.Provider>;
 }
 
-export const SessionProvider = UI_ONLY ? LocalSessionProvider : ServerSessionProvider;
+/** Logs how an action went, under its name. The arguments stay out: they hold personal data. */
+function logged<A extends unknown[], R>(name: string, action: (...args: A) => Promise<R>) {
+  return async (...args: A) => {
+    try {
+      const result = await action(...args);
+      logAction(name);
+      return result;
+    } catch (error) {
+      logError(name, error);
+      throw error;
+    }
+  };
+}
+
+/** The session as the screens see it: every action of the one underneath is logged. */
+function LoggedSession({ children }: PropsWithChildren) {
+  const inner = useSession();
+  const value = useMemo<SessionContextValue>(
+    () => ({
+      ...inner,
+      signIn: logged('sign_in', inner.signIn),
+      signUp: logged('sign_up', inner.signUp),
+      // Logged first: afterwards there is no signed-in user to log as.
+      signOut: () => {
+        logAction('sign_out');
+        return inner.signOut();
+      },
+      deleteAccount: logged('delete_account', inner.deleteAccount),
+      saveOwnerName: logged('save_name', inner.saveOwnerName),
+      savePet: logged('add_pet', inner.savePet),
+      setPetPhoto: logged('set_pet_photo', inner.setPetPhoto),
+      removePet: logged('remove_pet', inner.removePet),
+      addEvent: logged('add_event', inner.addEvent),
+      updateEvent: logged('update_event', inner.updateEvent),
+      removeEvent: logged('remove_event', inner.removeEvent),
+    }),
+    [inner]
+  );
+  return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
+}
+
+const BaseSessionProvider = UI_ONLY ? LocalSessionProvider : ServerSessionProvider;
+
+export function SessionProvider({ children }: PropsWithChildren) {
+  return (
+    <BaseSessionProvider>
+      <LoggedSession>{children}</LoggedSession>
+    </BaseSessionProvider>
+  );
+}
 
 export function useSession() {
   const context = useContext(SessionContext);
