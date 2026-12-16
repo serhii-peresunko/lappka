@@ -174,9 +174,9 @@ export default function CalendarScreen() {
                     borderRadius: 12,
                     alignItems: 'center',
                     justifyContent: 'center',
-                    backgroundColor: isSelected ? c.highlight : 'transparent',
+                    backgroundColor: isSelected ? c.selectedDay : 'transparent',
                   }}>
-                  <Text style={{ fontSize: 16, fontWeight: cell.iso === today ? '700' : '500', color: cell.iso === today ? c.accent : isSelected ? c.onHighlight : c.ink }}>
+                  <Text style={{ fontSize: 16, fontWeight: cell.iso === today ? '700' : '500', color: cell.iso === today ? c.accent : c.ink }}>
                     {cell.day}
                   </Text>
                   {/* A dot in each kind's colour, laid over the bottom so the number stays in the middle. */}

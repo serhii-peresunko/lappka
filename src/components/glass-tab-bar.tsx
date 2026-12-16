@@ -100,7 +100,7 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab }: Prop
           const selected = state.index === index;
           const isAdd = route.name === 'add';
           const title = descriptors[route.key].options.title ?? route.name;
-          const color = isAdd ? c.onInk : selected ? c.onHighlight : c.ink;
+          const color = isAdd ? c.onInk : c.ink;
           return (
             <Pressable
               key={route.key}
@@ -126,7 +126,10 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab }: Prop
                 borderRadius: 28,
                 alignItems: 'center',
                 justifyContent: 'center',
-                backgroundColor: isAdd ? c.ink : selected ? c.highlight : 'transparent',
+                backgroundColor: isAdd ? c.ink : 'transparent',
+                // The tab you are on is ringed, so it is not taken for the filled "add" button.
+                borderWidth: 1,
+                borderColor: selected && !isAdd ? c.ink : 'transparent',
               }}
             >
               <TabGlyph name={route.name} color={color} bold={isAdd} />
