@@ -14,11 +14,13 @@ export function NotificationBell({ count }: { count: number }) {
 
   return (
     <>
+      {/* The same box as the events filter below, so that the two icons stand in one column. */}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={count > 0 ? `${t('notifications.title')}: ${count}` : t('notifications.title')}
         onPress={() => setOpen(true)}
-        style={{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: c.card }}>
+        hitSlop={8}
+        style={{ width: 32, height: 32, alignItems: 'center', justifyContent: 'center' }}>
         <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={c.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
           <Path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
           <Path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
@@ -27,8 +29,8 @@ export function NotificationBell({ count }: { count: number }) {
           <View
             style={{
               position: 'absolute',
-              top: 0,
-              right: 0,
+              top: -6,
+              right: -6,
               minWidth: 18,
               height: 18,
               paddingHorizontal: 4,

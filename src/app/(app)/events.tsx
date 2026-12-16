@@ -14,7 +14,7 @@ export default function EventsScreen() {
 
   return (
     <Screen>
-      <Text accessibilityRole="header">{t('home.comingUp')}</Text>
+      <Text accessibilityRole="header" style={{ marginBottom: 4 }}>{t('home.comingUp')}</Text>
       <EventList events={upcoming} />
     </Screen>
   );

@@ -23,7 +23,7 @@ export default function StatsScreen() {
 
   return (
     <Screen underMenu>
-      <Text accessibilityRole="header">{t('tab.stats')}</Text>
+      <Text accessibilityRole="header" style={{ marginBottom: 4 }}>{t('tab.stats')}</Text>
       <Text>{now.toLocaleDateString(locale, { month: 'long', year: 'numeric' })}</Text>
       {month.length === 0 ? (
         <Text>{t('stats.empty')}</Text>

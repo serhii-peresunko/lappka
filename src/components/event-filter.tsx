@@ -71,7 +71,7 @@ export function EventFilter({
                       flexDirection: 'row',
                       gap: 8,
                       alignItems: 'center',
-                      backgroundColor: selected ? c.ink : c.fill,
+                      backgroundColor: selected ? c.highlight : c.fill,
                     }}>
                     {option.pet ? (
                       <View style={{ width: 32, height: 32, borderRadius: 16, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: c.card }}>
@@ -82,7 +82,7 @@ export function EventFilter({
                         )}
                       </View>
                     ) : null}
-                    <Text style={{ fontSize: 16, color: selected ? c.onInk : c.ink }}>{option.name}</Text>
+                    <Text style={{ fontSize: 16, color: selected ? c.onHighlight : c.ink }}>{option.name}</Text>
                   </Pressable>
                 );
               })}

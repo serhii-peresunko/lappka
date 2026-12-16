@@ -41,12 +41,12 @@ export default function ProfileScreen() {
 
   return (
     <Screen>
-      <Text accessibilityRole="header">{t('settings.title')}</Text>
+      <Text accessibilityRole="header" style={{ marginBottom: 4 }}>{t('settings.title')}</Text>
       <Field label={t('settings.name')} value={name} onChangeText={setName} autoCapitalize="words" maxLength={60} error={failed ? t('settings.saveFailed') : undefined} />
       {changed ? <Button title={t('settings.save')} disabled={saving} onPress={save} /> : null}
       <Text>{`${t('settings.email')}: ${session?.email ?? ''}`}</Text>
       <Text>{`${t('settings.signedInWith')}: ${session ? t(`method.${session.method}` as const) : ''}`}</Text>
-      {session?.pets.length ? <Text accessibilityRole="header">{t('profile.myPets')}</Text> : null}
+      {session?.pets.length ? <Text accessibilityRole="header" style={{ marginBottom: 4 }}>{t('profile.myPets')}</Text> : null}
       {session?.pets.map((pet) => (
         <Button key={pet.id} title={pet.name} onPress={() => router.push({ pathname: '/pet', params: { id: pet.id } })} />
       ))}

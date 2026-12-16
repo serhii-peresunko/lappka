@@ -22,8 +22,8 @@ import { useSession } from '@/providers/session';
 import { useColors } from '@/lib/theme';
 
 const MAX_EVENTS = 20;
-// A section's 12pt gap plus this makes 24pt under its title.
-const titleSpace = 12;
+// A section's 12pt gap plus this makes 16pt under its title.
+const titleSpace = 4;
 const sectionTitle = { fontSize: 24, fontWeight: '500' } as const;
 
 /** The home tab: the owner, the pets and the next events. */

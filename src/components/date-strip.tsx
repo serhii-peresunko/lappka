@@ -34,8 +34,8 @@ export function DateStrip({ dates, selected, onSelect }: { dates: string[]; sele
             style={{ width: 65, height: 69, borderRadius: 12, backgroundColor: active ? c.highlight : c.card }}>
             <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
               <Text style={{ fontSize: 10, fontWeight: '500', color: c.accent }}>{month}</Text>
-              <Text style={{ fontSize: 24, lineHeight: 29, fontWeight: '600' }}>{String(date.getDate()).padStart(2, '0')}</Text>
-              <Text numberOfLines={1} style={{ fontSize: 8, fontWeight: '500', color: c.ink, opacity: 0.66 }}>
+              <Text style={{ fontSize: 24, lineHeight: 29, fontWeight: '600', color: active ? c.onHighlight : c.ink }}>{String(date.getDate()).padStart(2, '0')}</Text>
+              <Text numberOfLines={1} style={{ fontSize: 8, fontWeight: '500', color: active ? c.onHighlight : c.ink, opacity: 0.66 }}>
                 {day}
               </Text>
             </View>

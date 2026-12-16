@@ -23,7 +23,7 @@ export default function OwnerScreen() {
 
   return (
     <Screen>
-      <Text accessibilityRole="header">{t('owner.title')}</Text>
+      <Text accessibilityRole="header" style={{ marginBottom: 4 }}>{t('owner.title')}</Text>
       <Field
         label={t('owner.label')}
         placeholder={t('owner.placeholder')}

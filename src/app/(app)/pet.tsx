@@ -50,7 +50,7 @@ export default function PetScreen() {
     <Screen>
       {pet.photo ? <Image source={{ uri: pet.photo }} style={{ width: 200, height: 200 }} /> : null}
       <Button title={t(pet.photo ? 'pet.changePhoto' : 'pet.addPhoto')} disabled={upload.pending} onPress={changePhoto} />
-      <Text accessibilityRole="header">{pet.name}</Text>
+      <Text accessibilityRole="header" style={{ marginBottom: 4 }}>{pet.name}</Text>
       <Text>{`${t(pet.type)}, ${ageText(pet.birthDate, pet.approxAgeMonths, lang, true)}, ${t(pet.sex)}`}</Text>
       <Text>{`${t('petProfile.basic')}: ${[breedName(pet.breed, lang), countryName(pet.country ?? 'UA', lang)].filter(Boolean).join(' · ')}`}</Text>
       <Button

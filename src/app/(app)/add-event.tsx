@@ -156,7 +156,7 @@ export default function AddEventScreen() {
   return (
     <Screen>
       <Button title={t('close')} onPress={() => router.back()} />
-      <Text accessibilityRole="header">{t(editing ? 'event.editTitle' : 'event.title')}</Text>
+      <Text accessibilityRole="header" style={{ marginBottom: 4 }}>{t(editing ? 'event.editTitle' : 'event.title')}</Text>
 
       {pets.length > 1
         ? pets.map((item) => <Choice key={item.id} label={item.name} selected={item.id === pet?.id} onPress={() => setPickedPet(item.id)} />)

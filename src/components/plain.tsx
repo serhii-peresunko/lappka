@@ -244,8 +244,8 @@ export function PickerRow({
   );
 }
 
-/** A screen's big heading. */
-export function Title({ children }: { children: ReactNode }) {
+/** A screen's big heading, with 16pt under it. `gap` is the space the screen already puts between its parts. */
+export function Title({ children, gap = 12 }: { children: ReactNode; gap?: number }) {
   const c = useColors();
   return (
     <Text
@@ -257,7 +257,7 @@ export function Title({ children }: { children: ReactNode }) {
         letterSpacing: -0.5,
         color: c.ink,
         marginTop: 8,
-        marginBottom: 8,
+        marginBottom: 16 - gap,
       }}
     >
       {children}

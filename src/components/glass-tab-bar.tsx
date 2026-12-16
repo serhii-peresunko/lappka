@@ -100,7 +100,7 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab }: Prop
           const selected = state.index === index;
           const isAdd = route.name === 'add';
           const title = descriptors[route.key].options.title ?? route.name;
-          const color = isAdd ? c.onInk : c.ink;
+          const color = isAdd ? c.onInk : selected ? c.onHighlight : c.ink;
           return (
             <Pressable
               key={route.key}

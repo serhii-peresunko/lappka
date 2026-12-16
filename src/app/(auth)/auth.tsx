@@ -86,7 +86,7 @@ export default function AuthScreen() {
 
   return (
     <Screen gap={28}>
-      <Title>{isSignUp ? t('auth.titleSignUp') : t('auth.titleSignIn')}</Title>
+      <Title gap={28}>{isSignUp ? t('auth.titleSignUp') : t('auth.titleSignIn')}</Title>
       <View style={{ gap: 20 }}>
         <Field
           label={t('auth.email')}

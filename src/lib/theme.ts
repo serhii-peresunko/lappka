@@ -47,7 +47,7 @@ const light = {
   /** Empty avatars and pills inside a card. */
   fill: '#EBEBEB',
   /** The pale yellow of what is picked. */
-  highlight: '#FDFFE3',
+  highlight: '#FDFFE3', onHighlight: '#000000',
   accent: '#E5322D',
   dots: 'rgba(0,0,0,0.33)',
   switchOn: '#000000',
@@ -64,7 +64,7 @@ const dark: typeof light = {
   faint: '#6E6E73',
   line: '#38383A',
   fill: '#2C2C2E',
-  highlight: '#3D3F22',
+  highlight: '#3D3F22', onHighlight: '#F5F5F5',
   accent: '#FF6B64',
   dots: 'rgba(255,255,255,0.4)',
   switchOn: '#34C759',

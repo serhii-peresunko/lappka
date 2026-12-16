@@ -22,9 +22,6 @@ const WEEKDAY_KEYS = ['cal.wd0', 'cal.wd1', 'cal.wd2', 'cal.wd3', 'cal.wd4', 'ca
 // "Other" goes last.
 const FILTERS: CalendarFilter[] = ['all', ...EVENT_KIND_ORDER.filter((kind) => kind !== 'other'), 'vaccine', 'other'];
 const sectionTitle = { fontSize: 24, fontWeight: '500' } as const;
-// The side of a kind's square tile.
-const TILE = 64;
-
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** Calendar tab: a month calendar and the events of the chosen day. Events are added from the middle tab button. */
@@ -118,7 +115,7 @@ export default function CalendarScreen() {
           </View>
         </View>
       ) : null}
-      {/* The kinds in one row from edge to edge: the tile cut off at the right shows there are more. */}
+      {/* The kinds as labels in one row from edge to edge: the one cut off at the right shows there are more. */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20, flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: 20, gap: 4 }}>
         {FILTERS.map((value) => {
           const active = filter === value;
@@ -128,22 +125,23 @@ export default function CalendarScreen() {
               accessibilityRole="button"
               accessibilityState={{ selected: active }}
               onPress={() => setFilter(value)}
-              style={{ width: TILE, height: TILE, borderRadius: 12, alignItems: 'center', justifyContent: 'center', gap: 4, backgroundColor: active ? c.ink : c.card }}>
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 36, paddingHorizontal: 10, borderRadius: 18, backgroundColor: active ? c.highlight : c.card }}>
               {value === 'all' ? (
                 // Four tiles for "every kind"; the same size as the kind icons beside it.
-                <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke={active ? c.onInk : c.ink} strokeWidth={2} strokeLinejoin="round">
+                <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke={active ? c.onHighlight : c.ink} strokeWidth={2} strokeLinejoin="round">
                   <Path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
                 </Svg>
               ) : (
                 <KindIcon kind={value} size={16} />
               )}
-              <Text numberOfLines={1} style={{ fontSize: 10, fontWeight: '500', color: active ? c.onInk : c.ink }}>{value === 'all' ? t('calendar.filterAll') : t(kindKey(value))}</Text>
+              <Text numberOfLines={1} style={{ fontSize: 14, fontWeight: '500', color: active ? c.onHighlight : c.ink }}>{value === 'all' ? t('calendar.filterAll') : t(kindKey(value))}</Text>
             </Pressable>
           );
         })}
       </ScrollView>
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      {/* The screen's 12pt gap plus 4 makes 16pt under a title, as on the home tab. */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 }}>
         <Text accessibilityRole="header" style={[sectionTitle, { flex: 1 }]}>
           {monthTitle}
         </Text>
@@ -178,7 +176,7 @@ export default function CalendarScreen() {
                     justifyContent: 'center',
                     backgroundColor: isSelected ? c.highlight : 'transparent',
                   }}>
-                  <Text style={{ fontSize: 16, fontWeight: cell.iso === today ? '700' : '500', color: cell.iso === today ? c.accent : c.ink }}>
+                  <Text style={{ fontSize: 16, fontWeight: cell.iso === today ? '700' : '500', color: cell.iso === today ? c.accent : isSelected ? c.onHighlight : c.ink }}>
                     {cell.day}
                   </Text>
                   {/* A dot in each kind's colour, laid over the bottom so the number stays in the middle. */}
@@ -194,7 +192,7 @@ export default function CalendarScreen() {
         ))}
       </View>
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 4 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 4, marginBottom: 4 }}>
         <Text accessibilityRole="header" style={[sectionTitle, { flex: 1 }]}>
           {dayTitle}
         </Text>

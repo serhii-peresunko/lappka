@@ -102,7 +102,7 @@ export default function AddPetScreen() {
 
   return (
     <Screen gap={24}>
-      <Title>{t(type === 'cat' ? 'pet.titleCat' : 'pet.titleDog')}</Title>
+      <Title gap={24}>{t(type === 'cat' ? 'pet.titleCat' : 'pet.titleDog')}</Title>
 
       <View style={{ flexDirection: 'row', gap: 12 }}>
         {(['dog', 'cat'] as const).map((option) => (

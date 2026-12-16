@@ -58,7 +58,7 @@ export function PetCard({ pet, onPress, onMenu, onAddPhoto }: Props) {
           </Text>
           {/* One block with the name; a long breed is cut with an ellipsis. */}
           {pet.breed ? (
-            <Text numberOfLines={1} style={{ lineHeight: 15, textAlign: 'center', fontSize: 12, fontWeight: '500', color: c.ink, opacity: 0.5 }}>
+            <Text numberOfLines={1} style={{ lineHeight: 15, textAlign: 'center', fontSize: 12, fontWeight: '500', color: c.ink, opacity: 0.75 }}>
               {breedName(pet.breed, lang)}
             </Text>
           ) : null}
