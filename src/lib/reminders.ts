@@ -58,6 +58,13 @@ export function syncReminders(events: PetEvent[], done: ReadonlySet<string>, pet
   return queue;
 }
 
+/** Forgets every planned reminder, so none with a pet's name shows once its owner has signed out. */
+export function cancelReminders() {
+  // In the same queue, so a sync still running cannot plan them again afterwards.
+  queue = queue.then(() => Notifications.cancelAllScheduledNotificationsAsync()).catch(() => undefined);
+  return queue;
+}
+
 async function run(events: PetEvent[], done: ReadonlySet<string>, pets: Pet[], t: TFunction, locale: string) {
   if (!(await Notifications.getPermissionsAsync()).granted) return;
   await Notifications.cancelAllScheduledNotificationsAsync();

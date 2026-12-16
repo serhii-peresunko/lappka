@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { lastVaccinationEvent } from '@/lib/vaccination';
 import * as api from '@/lib/api';
 import { MAX_PETS } from '@/lib/pets';
+import { cancelReminders } from '@/lib/reminders';
 import { signInWithEmail, signInWithProvider, signUpWithEmail, type AuthMethod } from '@/lib/auth';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 import { UI_ONLY } from '@/lib/ui-only';
@@ -130,6 +131,7 @@ function ServerSessionProvider({ children }: PropsWithChildren) {
     const { data } = supabase.auth.onAuthStateChange((event, next) => {
       setUser(next?.user ?? null);
       if (event === 'SIGNED_OUT') {
+        void cancelReminders();
         setAccount(null);
         setFailedFor(null);
       }

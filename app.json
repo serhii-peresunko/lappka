@@ -41,7 +41,8 @@
       "expo-sharing",
       "@react-native-community/datetimepicker",
       "expo-sqlite",
-      "expo-notifications"
+      "expo-notifications",
+      ["expo-secure-store", { "faceIDPermission": false }]
     ],
     "experiments": {
       "typedRoutes": true,

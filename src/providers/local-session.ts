@@ -1,5 +1,6 @@
 import { DEMO_DATA, demoEvents, demoPets } from '@/lib/demo-data';
 import { MAX_PETS } from '@/lib/pets';
+import { cancelReminders } from '@/lib/reminders';
 import { lastVaccinationEvent } from '@/lib/vaccination';
 import { useMemo, useState } from 'react';
 
@@ -28,6 +29,7 @@ export function useLocalSession(): SessionContextValue {
         return 'signed-in' as const;
       },
       signOut: async () => {
+        void cancelReminders();
         setSession(null);
         setEvents([]);
       },

@@ -1,8 +1,7 @@
-import 'expo-sqlite/localStorage/install';
-
 import { createClient } from '@supabase/supabase-js';
 import { AppState } from 'react-native';
 
+import { sessionStorage } from '@/lib/session-storage';
 import { UI_ONLY } from '@/lib/ui-only';
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
@@ -14,7 +13,7 @@ export const isSupabaseConfigured = /^https?:\/\//.test(url) && !url.includes('Y
 // createClient throws on an empty URL, so an unconfigured app gets a placeholder that is never called.
 export const supabase = createClient(isSupabaseConfigured ? url : 'http://localhost', isSupabaseConfigured ? key : 'not-configured', {
   auth: {
-    storage: localStorage,
+    storage: sessionStorage,
     // In design mode the client stays idle: a saved sign-in is neither read nor refreshed (it is kept for later).
     autoRefreshToken: !UI_ONLY,
     persistSession: !UI_ONLY,
