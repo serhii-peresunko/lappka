@@ -1,5 +1,6 @@
 import { useState, type PropsWithChildren, type ReactNode, type Ref } from 'react';
 import { Pressable, ScrollView, TextInput, View, type TextInputInstance, type TextInputProps } from 'react-native';
+import { Backdrop } from '@/components/backdrop';
 import { TAB_BAR_SPACE } from '@/components/glass-tab-bar';
 import { SymbolView } from 'expo-symbols';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -18,23 +19,26 @@ import { useColors } from '@/lib/theme';
 /** A scrolling screen. `underMenu`: it runs on behind the floating bottom menu, so the glass has something to show. */
 export function Screen({ children, underMenu, gap = 12 }: PropsWithChildren<{ underMenu?: boolean; gap?: number }>) {
   return (
-    <SafeAreaView style={{ flex: 1 }} edges={underMenu ? ['top', 'left', 'right'] : ['left', 'right', 'bottom']}>
-      <ScrollView
-        contentContainerStyle={{
-          // Fills the screen when short, so an empty state can sit in the middle of what is left.
-          flexGrow: 1,
-          padding: 20,
-          gap,
-          paddingBottom: underMenu ? TAB_BAR_SPACE + 20 : 20,
-        }}
-        keyboardShouldPersistTaps="handled"
-        // Clears the status bar and the system header, where there is one.
-        contentInsetAdjustmentBehavior="automatic"
-        automaticallyAdjustKeyboardInsets
-      >
-        {children}
-      </ScrollView>
-    </SafeAreaView>
+    <View style={{ flex: 1 }}>
+      <Backdrop />
+      <SafeAreaView style={{ flex: 1 }} edges={underMenu ? ['top', 'left', 'right'] : ['left', 'right', 'bottom']}>
+        <ScrollView
+          contentContainerStyle={{
+            // Fills the screen when short, so an empty state can sit in the middle of what is left.
+            flexGrow: 1,
+            padding: 20,
+            gap,
+            paddingBottom: underMenu ? TAB_BAR_SPACE + 20 : 20,
+          }}
+          keyboardShouldPersistTaps="handled"
+          // Clears the status bar and the system header, where there is one.
+          contentInsetAdjustmentBehavior="automatic"
+          automaticallyAdjustKeyboardInsets
+        >
+          {children}
+        </ScrollView>
+      </SafeAreaView>
+    </View>
   );
 }
 

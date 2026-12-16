@@ -29,10 +29,13 @@ const subscribe = (listener: () => void) => {
 
 export const useThemeMode = () => useSyncExternalStore(subscribe, () => mode);
 
+// The colours of the background's glows: the top one, then the bottom one.
+type Glow = readonly [string, string];
+
 const light = {
   dark: false,
   /** The screen behind the cards. */
-  bg: '#F2F2F2',
+  bg: '#F2F2F2', glow: ['#B9D5FF', '#FFEC9E'] as Glow,
   card: '#FFFFFF',
   /** Text, icons and filled buttons. */
   ink: '#000000',
@@ -53,7 +56,7 @@ const light = {
 
 const dark: typeof light = {
   dark: true,
-  bg: '#0F0F10',
+  bg: '#0F0F10', glow: ['#2D4A85', '#5C4C12'] as Glow,
   card: '#1C1C1E',
   ink: '#F5F5F5',
   onInk: '#0F0F10',

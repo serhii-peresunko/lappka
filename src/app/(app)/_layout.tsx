@@ -18,7 +18,7 @@ export default function AppLayout() {
 
   return (
     // The system back arrow on the pushed screens.
-    <Stack screenOptions={{ headerTitle: '', headerBackButtonDisplayMode: 'minimal', headerShadowVisible: false }}>
+    <Stack screenOptions={{ headerTitle: '', headerBackButtonDisplayMode: 'minimal', headerShadowVisible: false, headerTransparent: true }}>
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="profile" />
       <Stack.Screen name="pet" />
