@@ -88,6 +88,8 @@ export const uk: Record<StringKey, string> = {
   'pet.breed': 'Порода',
   'pet.chooseBreed': 'Оберіть породу',
   'pet.searchBreeds': 'Пошук породи',
+  'pet.searchCountries': 'Пошук країни',
+  'pet.noResults': 'Нічого не знайдено',
   'pet.useTyped': 'Використати «{name}»',
   'pet.name': 'Імʼя',
   'pet.namePlaceholderDog': 'напр. Рекс',

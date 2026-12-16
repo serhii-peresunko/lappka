@@ -1,6 +1,7 @@
 import { useState, type PropsWithChildren, type ReactNode, type Ref } from 'react';
 import { Pressable, ScrollView, TextInput, View, type TextInputInstance, type TextInputProps } from 'react-native';
 import { TAB_BAR_SPACE } from '@/components/glass-tab-bar';
+import { SymbolView } from 'expo-symbols';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button, Text } from '@/components/text';
@@ -18,7 +19,11 @@ export function Screen({ children, underMenu, gap = 12 }: PropsWithChildren<{ un
   return (
     <SafeAreaView style={{ flex: 1 }} edges={underMenu ? ['top', 'left', 'right'] : ['left', 'right', 'bottom']}>
       <ScrollView
-        contentContainerStyle={{ padding: 20, gap, paddingBottom: underMenu ? TAB_BAR_SPACE + 20 : 20 }}
+        contentContainerStyle={{
+          padding: 20,
+          gap,
+          paddingBottom: underMenu ? TAB_BAR_SPACE + 20 : 20,
+        }}
         keyboardShouldPersistTaps="handled"
         // Clears the status bar and the system header, where there is one.
         contentInsetAdjustmentBehavior="automatic"
@@ -89,12 +94,158 @@ export function Field({
   );
 }
 
+/** A choice as a pill; the chosen one is filled black. */
+export function Chip({
+  label,
+  selected,
+  onPress,
+  icon,
+}: {
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+  icon?: (color: string) => ReactNode;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      style={{
+        height: 44,
+        paddingHorizontal: 18,
+        borderRadius: 22,
+        flexDirection: 'row',
+        gap: 8,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: selected ? '#000000' : '#FFFFFF',
+      }}
+    >
+      {icon?.(selected ? '#FFFFFF' : '#000000')}
+      <Text style={{ fontSize: 16, color: selected ? '#FFFFFF' : '#000000' }}>{label}</Text>
+    </Pressable>
+  );
+}
+
+/** A big choice card for two side by side: the picture above the name; the chosen one is filled black. */
+export function ChoiceCard({
+  label,
+  selected,
+  onPress,
+  icon,
+  height = 104,
+}: {
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+  icon?: (color: string) => ReactNode;
+  height?: number;
+}) {
+  const color = selected ? '#FFFFFF' : '#000000';
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      onPress={onPress}
+      style={{
+        flex: 1,
+        height,
+        borderRadius: 14,
+        borderCurve: 'continuous',
+        gap: 8,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: selected ? '#000000' : '#FFFFFF',
+      }}
+    >
+      {icon?.(color)}
+      <Text style={{ fontSize: 16, color }}>{label}</Text>
+    </Pressable>
+  );
+}
+
+/** Chips in a wrapping row. */
+export function Chips({ children }: PropsWithChildren) {
+  return <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{children}</View>;
+}
+
+/** A white rounded block for a group of related controls. */
+export function Card({ children }: PropsWithChildren) {
+  return (
+    <View
+      style={{
+        padding: 16,
+        borderRadius: 14,
+        borderCurve: 'continuous',
+        backgroundColor: '#FFFFFF',
+      }}
+    >
+      {children}
+    </View>
+  );
+}
+
+/** A white row that opens a list: small label, the chosen value, an arrow. */
+export function PickerRow({
+  label,
+  value,
+  placeholder,
+  onPress,
+  error,
+}: {
+  label: string;
+  value?: string;
+  placeholder: string;
+  onPress: () => void;
+  error?: string;
+}) {
+  return (
+    <View style={{ gap: 6 }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${label}: ${value ?? placeholder}`}
+        onPress={onPress}
+        style={{
+          minHeight: 64,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 12,
+          paddingHorizontal: 16,
+          borderRadius: 14,
+          borderCurve: 'continuous',
+          backgroundColor: '#FFFFFF',
+          borderWidth: 1.5,
+          borderColor: error ? '#D92D20' : 'transparent',
+        }}
+      >
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontSize: 13, color: '#6B6B6B' }}>{label}</Text>
+          <Text numberOfLines={1} style={{ fontSize: 17, color: value ? '#000000' : '#A3A3A3' }}>
+            {value ?? placeholder}
+          </Text>
+        </View>
+        <SymbolView name="chevron.right" tintColor="#A3A3A3" size={16} />
+      </Pressable>
+      {error ? <Text style={{ fontSize: 13, color: '#D92D20' }}>{error}</Text> : null}
+    </View>
+  );
+}
+
 /** A screen's big heading. */
 export function Title({ children }: { children: ReactNode }) {
   return (
     <Text
       accessibilityRole="header"
-      style={{ fontSize: 32, lineHeight: 38, fontWeight: '700', letterSpacing: -0.5, color: '#000000', marginTop: 8, marginBottom: 8 }}
+      style={{
+        fontSize: 32,
+        lineHeight: 38,
+        fontWeight: '700',
+        letterSpacing: -0.5,
+        color: '#000000',
+        marginTop: 8,
+        marginBottom: 8,
+      }}
     >
       {children}
     </Text>

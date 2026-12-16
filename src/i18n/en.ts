@@ -86,6 +86,8 @@ export const en = {
   'pet.breed': 'Breed',
   'pet.chooseBreed': 'Choose breed',
   'pet.searchBreeds': 'Search breeds',
+  'pet.searchCountries': 'Search countries',
+  'pet.noResults': 'Nothing found',
   'pet.useTyped': 'Use “{name}”',
   'pet.name': 'Name',
   'pet.namePlaceholderDog': 'e.g. Rex',

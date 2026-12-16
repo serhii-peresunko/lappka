@@ -3,10 +3,12 @@ import { useState } from 'react';
 import { Switch, View } from 'react-native';
 
 import { DateField } from '@/components/date-field';
-import { Choice, Field, Screen } from '@/components/plain';
+import { SelectField } from '@/components/select-field';
+import { PetIcon, SexIcon } from '@/components/pet-icons';
+import { ActionButton, Card, ChoiceCard, Field, Screen, Title } from '@/components/plain';
 import { Button, Text } from '@/components/text';
 import { breedName, breedsFor } from '@/data/breeds';
-import { COUNTRY_CODES, countryName } from '@/data/countries';
+import { COUNTRY_CODES, countryName, flagOf } from '@/data/countries';
 import { useTask } from '@/hooks/use-task';
 import { useI18n } from '@/i18n';
 import { toIso } from '@/lib/dates';
@@ -30,8 +32,6 @@ export default function AddPetScreen() {
   const { pending, run } = useTask();
   const [name, setName] = useState('');
   const [breed, setBreed] = useState('');
-  const [pickingBreed, setPickingBreed] = useState(false);
-  const [breedSearch, setBreedSearch] = useState('');
   const [sex, setSex] = useState<PetSex | null>(null);
   const [knowsBirthDate, setKnowsBirthDate] = useState(true);
   const [birthDate, setBirthDate] = useState<string | null>(null);
@@ -40,7 +40,6 @@ export default function AddPetScreen() {
   const [lastVaccineDate, setLastVaccineDate] = useState<string | null>(null);
   const [chipped, setChipped] = useState(false);
   const [country, setCountry] = useState('UA');
-  const [pickingCountry, setPickingCountry] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
   const approxAgeMonths = Number(years || 0) * 12 + Number(months || 0);
@@ -68,140 +67,172 @@ export default function AddPetScreen() {
     const save = async () => {
       // The yearly vaccination notice needs the permission to notify; ask for it only when there is a date to remind of.
       if (lastVaccineDate) await ensureReminderPermission();
-      await savePet({
-        type,
-        name: name.trim(),
-        sex,
-        birthDate: knowsBirthDate ? birthDate : null,
-        approxAgeMonths: knowsBirthDate ? null : approxAgeMonths,
-        breed,
-        bio: '',
-        instagram: null,
-        photo: null,
-        chipped,
-        country,
-        // Verification comes later (from a vet), never from the owner's own form.
-        verified: false,
-      }, lastVaccineDate);
+      await savePet(
+        {
+          type,
+          name: name.trim(),
+          sex,
+          birthDate: knowsBirthDate ? birthDate : null,
+          approxAgeMonths: knowsBirthDate ? null : approxAgeMonths,
+          breed,
+          bio: '',
+          instagram: null,
+          photo: null,
+          chipped,
+          country,
+          // Verification comes later (from a vet), never from the owner's own form.
+          verified: false,
+        },
+        lastVaccineDate,
+      );
     };
     void run(save).then((saved) => {
       if (saved) router.back();
     });
   }
 
-  const query = breedSearch.trim().toLowerCase();
   // "Mixed breed" stays first; the rest go by the name shown, which differs by language.
   const [mixed, ...purebred] = breedsFor(type);
-  const breeds = [mixed, ...purebred.sort((x, y) => breedName(x, lang).localeCompare(breedName(y, lang), lang))].filter((item) =>
-    breedName(item, lang).toLowerCase().includes(query),
-  );
+  const breeds = [mixed, ...purebred.sort((x, y) => breedName(x, lang).localeCompare(breedName(y, lang), lang))];
 
   const firstError = [errors.sex, errors.name, errors.breed, errors.age].find(Boolean);
   const shown = (field?: string) => (submitted ? field : undefined);
 
   return (
-    <Screen>
-      <Text accessibilityRole="header">{t(type === 'cat' ? 'pet.titleCat' : 'pet.titleDog')}</Text>
+    <Screen gap={24}>
+      <Title>{t(type === 'cat' ? 'pet.titleCat' : 'pet.titleDog')}</Title>
 
-      {(['dog', 'cat'] as const).map((option) => (
-        <Choice
-          key={option}
-          label={t(option)}
-          selected={type === option}
-          onPress={() => {
-            // A dog's breed means nothing for a cat.
-            if (option !== type) setBreed('');
-            setType(option);
-          }}
-        />
-      ))}
-
-      <Text>{t('pet.sex')}</Text>
-      {(['male', 'female'] as const).map((option) => (
-        <Choice key={option} label={t(option)} selected={sex === option} onPress={() => setSex(option)} />
-      ))}
-      {shown(errors.sex) ? <Text>{errors.sex}</Text> : null}
-
-      <Field
-        label={t('pet.name')}
-        placeholder={t(type === 'cat' ? 'pet.namePlaceholderCat' : 'pet.namePlaceholderDog')}
-        value={name}
-        onChangeText={setName}
-        error={shown(errors.name)}
-        autoCapitalize="words"
-        maxLength={60}
-      />
-
-      <Button title={`${t('pet.breed')}: ${breed ? breedName(breed, lang) : t('pet.chooseBreed')}`} onPress={() => setPickingBreed((value) => !value)} />
-      {shown(errors.breed) ? <Text>{errors.breed}</Text> : null}
-      {pickingBreed ? (
-        <>
-          <Field label={t('pet.searchBreeds')} value={breedSearch} onChangeText={setBreedSearch} autoCorrect={false} />
-          {breeds.map((item) => (
-            <Choice
-              key={item}
-              label={breedName(item, lang)}
-              selected={item === breed}
-              onPress={() => {
-                setBreed(item);
-                setBreedSearch('');
-                setPickingBreed(false);
-              }}
-            />
-          ))}
-        </>
-      ) : null}
-
-      {knowsBirthDate ? (
-        <DateField
-          label={t('pet.dob')}
-          mode="date"
-          value={dayOf(birthDate)}
-          minimumDate={EARLIEST_BIRTH}
-          maximumDate={new Date()}
-          onChange={(picked) => setBirthDate(toIso(picked))}
-          error={shown(errors.age)}
-        />
-      ) : (
-        <>
-          <Field label={t('pet.years')} placeholder="0" value={years} onChangeText={(text) => setYears(digitsOnly(text))} keyboardType="number-pad" maxLength={2} />
-          <Field label={t('pet.months')} placeholder="0" value={months} onChangeText={(text) => setMonths(digitsOnly(text))} keyboardType="number-pad" maxLength={2} error={shown(errors.age)} />
-        </>
-      )}
-      <Button title={knowsBirthDate ? t('pet.dontKnowDate') : t('pet.knowDate')} onPress={() => setKnowsBirthDate((value) => !value)} />
-
-      <Button title={`${t('pet.country')}: ${countryName(country, lang)}`} onPress={() => setPickingCountry((value) => !value)} />
-      {pickingCountry
-        ? COUNTRY_CODES.map((code) => (
-            <Choice
-              key={code}
-              label={countryName(code, lang)}
-              selected={code === country}
-              onPress={() => {
-                setCountry(code);
-                setPickingCountry(false);
-              }}
-            />
-          ))
-        : null}
-
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Text>{t('pet.chip')}</Text>
-        <Switch accessibilityLabel={t('pet.chip')} value={chipped} onValueChange={setChipped} />
+      <View style={{ flexDirection: 'row', gap: 12 }}>
+        {(['dog', 'cat'] as const).map((option) => (
+          <ChoiceCard
+            key={option}
+            label={t(option)}
+            icon={(color) => <PetIcon type={option} color={color} size={36} />}
+            selected={type === option}
+            onPress={() => {
+              // A dog's breed means nothing for a cat.
+              if (option !== type) setBreed('');
+              setType(option);
+            }}
+          />
+        ))}
       </View>
 
-      <DateField
-        label={t('pet.lastVaccine')}
-        mode="date"
-        value={dayOf(lastVaccineDate)}
-        maximumDate={new Date()}
-        onChange={(picked) => setLastVaccineDate(toIso(picked))}
-        onClear={() => setLastVaccineDate(null)}
-      />
-      <Text>{t('pet.lastVaccineHint')}</Text>
-      {/* Repeated by the button: the field with the mistake may be off screen. */}
-      {submitted && firstError ? <Text>{firstError}</Text> : null}
-      <Button title={t('pet.finish')} disabled={pending} onPress={finish} />
+      <View style={{ gap: 8 }}>
+        <Text style={{ fontSize: 13, color: '#6B6B6B' }}>{t('pet.sex')}</Text>
+        <View style={{ flexDirection: 'row', gap: 12 }}>
+          {(['male', 'female'] as const).map((option) => (
+            <ChoiceCard
+              key={option}
+              height={72}
+              label={t(option)}
+              icon={(color) => <SexIcon sex={option} color={color} size={28} />}
+              selected={sex === option}
+              onPress={() => setSex(option)}
+            />
+          ))}
+        </View>
+        {shown(errors.sex) ? <Text style={{ fontSize: 13, color: '#D92D20' }}>{errors.sex}</Text> : null}
+      </View>
+
+      <View style={{ gap: 16 }}>
+        <Field
+          label={t('pet.name')}
+          placeholder={t(type === 'cat' ? 'pet.namePlaceholderCat' : 'pet.namePlaceholderDog')}
+          value={name}
+          onChangeText={setName}
+          error={shown(errors.name)}
+          autoCapitalize="words"
+          maxLength={60}
+        />
+
+        <SelectField
+          label={t('pet.breed')}
+          value={breed || undefined}
+          placeholder={t('pet.chooseBreed')}
+          searchPlaceholder={t('pet.searchBreeds')}
+          options={breeds.map((item) => ({ value: item, label: breedName(item, lang) }))}
+          onSelect={setBreed}
+          error={shown(errors.breed)}
+        />
+
+        <SelectField
+          label={t('pet.country')}
+          value={country}
+          placeholder=""
+          searchPlaceholder={t('pet.searchCountries')}
+          options={COUNTRY_CODES.map((code) => ({ value: code, label: `${flagOf(code)}  ${countryName(code, lang)}` }))}
+          onSelect={setCountry}
+        />
+      </View>
+
+      <Card>
+        {knowsBirthDate ? (
+          <DateField
+            label={t('pet.dob')}
+            mode="date"
+            value={dayOf(birthDate)}
+            minimumDate={EARLIEST_BIRTH}
+            maximumDate={new Date()}
+            onChange={(picked) => setBirthDate(toIso(picked))}
+            error={shown(errors.age)}
+          />
+        ) : (
+          <View style={{ gap: 16 }}>
+            <Field
+              label={t('pet.years')}
+              placeholder="0"
+              value={years}
+              onChangeText={(text) => setYears(digitsOnly(text))}
+              keyboardType="number-pad"
+              maxLength={2}
+            />
+            <Field
+              label={t('pet.months')}
+              placeholder="0"
+              value={months}
+              onChangeText={(text) => setMonths(digitsOnly(text))}
+              keyboardType="number-pad"
+              maxLength={2}
+              error={shown(errors.age)}
+            />
+          </View>
+        )}
+        <Button title={knowsBirthDate ? t('pet.dontKnowDate') : t('pet.knowDate')} onPress={() => setKnowsBirthDate((value) => !value)} />
+      </Card>
+
+      <Card>
+        <View
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}
+        >
+          <Text style={{ fontSize: 16 }}>{t('pet.chip')}</Text>
+          <Switch accessibilityLabel={t('pet.chip')} value={chipped} onValueChange={setChipped} trackColor={{ true: '#000000' }} />
+        </View>
+      </Card>
+
+      <View style={{ gap: 8 }}>
+        <Card>
+          <DateField
+            label={t('pet.lastVaccine')}
+            mode="date"
+            value={dayOf(lastVaccineDate)}
+            maximumDate={new Date()}
+            onChange={(picked) => setLastVaccineDate(toIso(picked))}
+            onClear={() => setLastVaccineDate(null)}
+          />
+        </Card>
+        <Text style={{ fontSize: 13, color: '#6B6B6B', paddingHorizontal: 4 }}>{t('pet.lastVaccineHint')}</Text>
+      </View>
+
+      <View style={{ gap: 12 }}>
+        {/* Repeated by the button: the field with the mistake may be off screen. */}
+        {submitted && firstError ? <Text style={{ fontSize: 13, color: '#D92D20' }}>{firstError}</Text> : null}
+        <ActionButton filled title={t('pet.finish')} disabled={pending} onPress={finish} />
+      </View>
     </Screen>
   );
 }

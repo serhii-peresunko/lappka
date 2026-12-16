@@ -21,3 +21,6 @@ export function countryName(code: string, lang: 'uk' | 'en') {
 }
 
 export const COUNTRY_CODES = Object.keys(COUNTRY_NAMES);
+
+/** The flag of a country as an emoji, built from its two-letter code. */
+export const flagOf = (code: string) => String.fromCodePoint(...[...code.toUpperCase()].map((letter) => 0x1f1e6 + letter.charCodeAt(0) - 65));

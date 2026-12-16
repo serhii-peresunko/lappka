@@ -1,10 +1,11 @@
 import { useRouter } from 'expo-router';
-import { Fragment, useMemo, useState } from 'react';
-import { Image } from 'react-native';
+import { useMemo, useState } from 'react';
+import { Pressable, View } from 'react-native';
 
+import { NotificationBell } from '@/components/notification-bell';
+import { PetCard } from '@/components/pet-card';
 import { EventList, Screen } from '@/components/plain';
 import { Button, Text } from '@/components/text';
-import { breedName } from '@/data/breeds';
 import { usePetMenu } from '@/hooks/use-pet-menu';
 import { useTask } from '@/hooks/use-task';
 import { useI18n } from '@/i18n';
@@ -14,10 +15,11 @@ import { upcomingEvents } from '@/lib/repeat';
 import { useSession } from '@/providers/session';
 
 const MAX_EVENTS = 20;
+const sectionTitle = { fontSize: 24, fontWeight: '500', color: '#000000' } as const;
 
 /** The home tab: the owner, the pets and the next events. */
 export default function HomeScreen() {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const router = useRouter();
   const { session, events, setPetPhoto } = useSession();
   const task = useTask();
@@ -37,29 +39,61 @@ export default function HomeScreen() {
 
   return (
     <Screen underMenu>
-      <Button title={`${session?.ownerName ?? ''} · ${t('profile.settings')}`} onPress={() => router.navigate('/profile')} />
-      <Button title={t('notifications.title')} onPress={() => router.push('/notifications')} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        {/* The owner: a tap opens the settings. */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('profile.settings')}
+          onPress={() => router.navigate('/profile')}
+          style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <View style={{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: '#000000' }}>
+            <Text style={{ fontSize: 20, fontWeight: '500', color: '#FFFFFF' }}>{(session?.ownerName ?? '').slice(0, 1).toUpperCase()}</Text>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text numberOfLines={1} style={{ fontSize: 20, fontWeight: '500', color: '#000000' }}>
+              {session?.ownerName}
+            </Text>
+            <Text numberOfLines={1} style={{ fontSize: 12, color: '#6B6B6B' }}>
+              {session?.email}
+            </Text>
+          </View>
+        </Pressable>
+        {/* Nothing sends a message yet, so there is nothing to count. */}
+        <NotificationBell count={0} />
+      </View>
 
-      <Text accessibilityRole="header">{`${t('home.pets')} (${pets.length}/${MAX_PETS})`}</Text>
-      {pets.map((pet) => (
-        <Fragment key={pet.id}>
-          {pet.photo ? <Image source={{ uri: pet.photo }} style={{ width: 100, height: 100 }} /> : null}
-          <Button title={[pet.name, pet.breed ? breedName(pet.breed, lang) : ''].filter(Boolean).join(' · ')} onPress={() => router.push({ pathname: '/pet', params: { id: pet.id } })} />
-          {pet.photo ? null : <Button title={t('pet.addPhoto')} onPress={() => void changePhoto(pet.id)} />}
-          <Button title={t('petMenu.settings')} onPress={() => openPetMenu(pet)} />
-        </Fragment>
-      ))}
-      {pets.length < MAX_PETS ? <Button title={t(pets.length ? 'home.addAnotherPet' : 'home.addPet')} onPress={() => router.push('/add-pet')} /> : null}
+      <View style={{ gap: 12, marginTop: 16 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Text accessibilityRole="header" style={sectionTitle}>
+            {t('home.pets')}
+          </Text>
+          <Text style={{ fontSize: 16, color: '#6B6B6B' }}>{`${pets.length}/${MAX_PETS}`}</Text>
+        </View>
+        {pets.length > 0 ? (
+          <View style={{ flexDirection: 'row', gap: 12 }}>
+            {pets.map((pet) => (
+              <PetCard
+                key={pet.id}
+                pet={pet}
+                onPress={() => router.push({ pathname: '/pet', params: { id: pet.id } })}
+                onMenu={() => openPetMenu(pet)}
+                onAddPhoto={() => void changePhoto(pet.id)}
+              />
+            ))}
+          </View>
+        ) : null}
+        {pets.length < MAX_PETS ? <Button title={t(pets.length ? 'home.addAnotherPet' : 'home.addPet')} onPress={() => router.push('/add-pet')} /> : null}
+      </View>
 
-      {pets.length > 0 ? (
-        <>
-          <Text accessibilityRole="header">{t('home.nextEvents')}</Text>
-          {pets.length > 1
-            ? pets.map((pet) => <Button key={pet.id} title={`${filter === pet.id ? '● ' : '○ '}${pet.name}`} onPress={() => setFilter((current) => (current === pet.id ? null : pet.id))} />)
-            : null}
-          <EventList events={upcoming} />
-        </>
-      ) : null}
+      <View style={{ gap: 12, marginTop: 16 }}>
+        <Text accessibilityRole="header" style={sectionTitle}>
+          {t('home.nextEvents')}
+        </Text>
+        {pets.length > 1
+          ? pets.map((pet) => <Button key={pet.id} title={`${filter === pet.id ? '● ' : '○ '}${pet.name}`} onPress={() => setFilter((current) => (current === pet.id ? null : pet.id))} />)
+          : null}
+        <EventList events={upcoming} />
+      </View>
     </Screen>
   );
 }
