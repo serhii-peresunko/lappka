@@ -5,6 +5,7 @@ import { Alert } from 'react-native';
 import { Choice, Field, Screen } from '@/components/plain';
 import { Button, Text } from '@/components/text';
 import { useI18n } from '@/i18n';
+import { setThemeMode, useThemeMode } from '@/lib/theme';
 import { useSession } from '@/providers/session';
 
 /** Settings: the account, the pets, the language and signing out. Opened from the owner's picture on the home tab. */
@@ -12,6 +13,7 @@ export default function ProfileScreen() {
   const router = useRouter();
   const { session, signOut, saveOwnerName } = useSession();
   const { t, lang, setLang } = useI18n();
+  const themeMode = useThemeMode();
   const [name, setName] = useState(session?.ownerName ?? '');
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -51,6 +53,10 @@ export default function ProfileScreen() {
       <Text>{t('settings.language')}</Text>
       {(['uk', 'en'] as const).map((value) => (
         <Choice key={value} label={t(`lang.${value}` as const)} selected={lang === value} onPress={() => setLang(value)} />
+      ))}
+      <Text>{t('settings.theme')}</Text>
+      {(['auto', 'light', 'dark'] as const).map((value) => (
+        <Choice key={value} label={t(`theme.${value}` as const)} selected={themeMode === value} onPress={() => setThemeMode(value)} />
       ))}
       <Button title={t('settings.signOut')} onPress={askSignOut} />
     </Screen>

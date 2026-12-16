@@ -1,10 +1,13 @@
+import { BlurView } from 'expo-blur';
+import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { Tabs } from 'expo-router';
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAddEvent } from '@/lib/add-event';
+import { useColors } from '@/lib/theme';
 
 /** Room a scrolling tab screen leaves at its end, so the last line can be scrolled above the menu. */
 export const TAB_BAR_SPACE = 104;
@@ -57,10 +60,26 @@ function TabGlyph({ name, color, bold }: { name: string; color: string; bold: bo
   );
 }
 
+// The pill's glass: Liquid Glass where the system has it (iOS 26 and later), a blur of what is behind elsewhere.
+const LIQUID = isLiquidGlassAvailable();
+const pill = { flexDirection: 'row', gap: 8, padding: 8, borderRadius: 40, borderCurve: 'continuous' } as const;
+
+function Glass({ children }: { children: ReactNode }) {
+  const c = useColors();
+  return LIQUID ? (
+    <GlassView style={pill}>{children}</GlassView>
+  ) : (
+    <BlurView intensity={60} tint={c.dark ? 'dark' : 'light'} style={[pill, { overflow: 'hidden', backgroundColor: c.dark ? 'rgba(28,28,30,0.4)' : 'rgba(255,255,255,0.4)' }]}>
+      {children}
+    </BlurView>
+  );
+}
+
 type Props = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
-/** The bottom menu: a white pill floating over the screen, one round button per tab. "Add event" opens the sheet, not a tab. */
+/** The bottom menu: a glass pill floating over the screen, one round button per tab. "Add event" opens the sheet, not a tab. */
 export function GlassTabBar({ state, descriptors, emitter, navigateToTab }: Props) {
+  const c = useColors();
   const addEvent = useAddEvent();
   const insets = useSafeAreaInsets();
 
@@ -75,27 +94,13 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab }: Prop
         alignItems: 'center',
       }}
     >
-      <View
-        style={{
-          flexDirection: 'row',
-          gap: 8,
-          padding: 8,
-          borderRadius: 40,
-          borderCurve: 'continuous',
-          backgroundColor: '#FFFFFF',
-          shadowColor: '#000000',
-          shadowOpacity: 0.12,
-          shadowRadius: 20,
-          shadowOffset: { width: 0, height: 8 },
-          elevation: 8,
-        }}
-      >
+      <Glass>
         {state.routes.map((route, index) => {
           if (HIDDEN.includes(route.name)) return null;
           const selected = state.index === index;
           const isAdd = route.name === 'add';
           const title = descriptors[route.key].options.title ?? route.name;
-          const color = isAdd ? '#FFFFFF' : '#000000';
+          const color = isAdd ? c.onInk : c.ink;
           return (
             <Pressable
               key={route.key}
@@ -121,14 +126,14 @@ export function GlassTabBar({ state, descriptors, emitter, navigateToTab }: Prop
                 borderRadius: 28,
                 alignItems: 'center',
                 justifyContent: 'center',
-                backgroundColor: isAdd ? '#000000' : selected ? '#EDEDED' : 'transparent',
+                backgroundColor: isAdd ? c.ink : selected ? c.highlight : 'transparent',
               }}
             >
               <TabGlyph name={route.name} color={color} bold={isAdd} />
             </Pressable>
           );
         })}
-      </View>
+      </Glass>
     </View>
   );
 }

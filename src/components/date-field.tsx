@@ -4,6 +4,7 @@ import { Modal, Platform, Pressable, View } from 'react-native';
 
 import { Button, Text } from '@/components/text';
 import { useI18n } from '@/i18n';
+import { useColors } from '@/lib/theme';
 
 type Props = {
   label: string;
@@ -28,6 +29,7 @@ type Props = {
  * on Android the field is a button that opens the system dialog.
  */
 export function DateField({ label, mode, value, initial, emptyTitle, minimumDate, maximumDate, onChange, onClear, clearTitle, error }: Props) {
+  const c = useColors();
   const { t, locale } = useI18n();
   const [open, setOpen] = useState(false);
   const ios = Platform.OS === 'ios';
@@ -81,7 +83,7 @@ export function DateField({ label, mode, value, initial, emptyTitle, minimumDate
         <Modal transparent animationType="fade" onRequestClose={() => setOpen(false)}>
           <Pressable accessibilityLabel={t('close')} style={{ flex: 1, justifyContent: 'center', padding: 16 }} onPress={() => setOpen(false)}>
             {/* A tap on the calendar itself must not close the sheet. */}
-            <Pressable style={{ backgroundColor: 'white' }} onPress={() => undefined}>
+            <Pressable style={{ backgroundColor: c.card }} onPress={() => undefined}>
               <DateTimePicker
                 mode="date"
                 locale={locale}

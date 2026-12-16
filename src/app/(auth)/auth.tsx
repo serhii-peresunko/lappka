@@ -12,6 +12,7 @@ import { AuthFailure } from '@/lib/auth';
 import type { StringKey } from '@/i18n/en';
 import { UI_ONLY } from '@/lib/ui-only';
 import { useSession, type AuthMethod } from '@/providers/session';
+import { useColors } from '@/lib/theme';
 
 type Mode = 'sign-up' | 'sign-in';
 
@@ -30,6 +31,7 @@ const TEST_LOGIN =
 
 /** One screen for everyone: sign in or create an account with Apple, Google or email. */
 export default function AuthScreen() {
+  const c = useColors();
   const { t } = useI18n();
   const params = useLocalSearchParams<{ mode?: string }>();
   const { signIn, signUp } = useSession();
@@ -109,7 +111,7 @@ export default function AuthScreen() {
               onPress={() => setShowPassword((value) => !value)}
               style={{ padding: 12 }}
             >
-              <SymbolView name={showPassword ? 'eye.slash' : 'eye'} tintColor="#6B6B6B" size={22} />
+              <SymbolView name={showPassword ? 'eye.slash' : 'eye'} tintColor={c.muted} size={22} />
             </Pressable>
           }
           label={t('auth.password')}
@@ -137,14 +139,14 @@ export default function AuthScreen() {
             marginBottom: 4,
           }}
         >
-          <View style={{ flex: 1, height: 1, backgroundColor: '#D4D4D8' }} />
-          <Text style={{ color: '#6B6B6B' }}>{t('or')}</Text>
-          <View style={{ flex: 1, height: 1, backgroundColor: '#D4D4D8' }} />
+          <View style={{ flex: 1, height: 1, backgroundColor: c.line }} />
+          <Text style={{ color: c.muted }}>{t('or')}</Text>
+          <View style={{ flex: 1, height: 1, backgroundColor: c.line }} />
         </View>
         {/* Sign in with Apple is iOS-first, so Android shows Google and email only. */}
         {Platform.OS !== 'android' ? (
           <ActionButton
-            icon={<SymbolView name="apple.logo" tintColor="#000000" size={20} />}
+            icon={<SymbolView name="apple.logo" tintColor={c.ink} size={20} />}
             title={isSignUp ? t('auth.appleUp') : t('auth.appleIn')}
             disabled={pending !== null}
             onPress={() => run('apple')}
@@ -166,7 +168,7 @@ export default function AuthScreen() {
           gap: 6,
         }}
       >
-        <Text style={{ color: '#6B6B6B' }}>{isSignUp ? t('auth.hasAccount') : t('auth.newHere')}</Text>
+        <Text style={{ color: c.muted }}>{isSignUp ? t('auth.hasAccount') : t('auth.newHere')}</Text>
         <Pressable
           accessibilityRole="button"
           hitSlop={8}
@@ -178,7 +180,7 @@ export default function AuthScreen() {
           <Text
             style={{
               fontWeight: '600',
-              color: '#000000',
+              color: c.ink,
               textDecorationLine: 'underline',
             }}
           >

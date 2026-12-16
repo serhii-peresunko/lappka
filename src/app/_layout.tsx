@@ -1,7 +1,9 @@
-import { Stack } from 'expo-router';
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 
 import { SessionGate } from '@/components/session-gate';
 import { I18nProvider } from '@/i18n';
+import { useColors } from '@/lib/theme';
 import { SessionProvider, useSession } from '@/providers/session';
 
 /**
@@ -37,11 +39,19 @@ function RootNavigator() {
 }
 
 export default function RootLayout() {
+  // Screens, headers and sheets take their colours from the navigation theme.
+  const c = useColors();
+  const base = c.dark ? DarkTheme : DefaultTheme;
+  const theme = { ...base, colors: { ...base.colors, background: c.bg, card: c.bg, text: c.ink, primary: c.ink, border: c.line } };
+
   return (
-    <I18nProvider>
-      <SessionProvider>
-        <RootNavigator />
-      </SessionProvider>
-    </I18nProvider>
+    <ThemeProvider value={theme}>
+      <StatusBar style={c.dark ? 'light' : 'dark'} />
+      <I18nProvider>
+        <SessionProvider>
+          <RootNavigator />
+        </SessionProvider>
+      </I18nProvider>
+    </ThemeProvider>
   );
 }

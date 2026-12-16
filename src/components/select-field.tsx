@@ -6,6 +6,7 @@ import { SymbolView } from 'expo-symbols';
 import { PickerRow } from '@/components/plain';
 import { Button, Text } from '@/components/text';
 import { useI18n } from '@/i18n';
+import { useColors } from '@/lib/theme';
 
 type Option = { value: string; label: string };
 
@@ -27,6 +28,7 @@ export function SelectField({
   onSelect: (value: string) => void;
   error?: string;
 }) {
+  const c = useColors();
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -46,11 +48,11 @@ export function SelectField({
         error={error}
       />
       <Modal visible={open} animationType="slide" presentationStyle="pageSheet" onRequestClose={close}>
-        <SafeAreaView style={{ flex: 1, backgroundColor: '#F2F2F2' }} edges={['top', 'bottom']}>
+        <SafeAreaView style={{ flex: 1, backgroundColor: c.bg }} edges={['top', 'bottom']}>
           <View
             style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 12 }}
           >
-            <Text accessibilityRole="header" style={{ fontSize: 22, fontWeight: '700', color: '#000000' }}>
+            <Text accessibilityRole="header" style={{ fontSize: 22, fontWeight: '700' }}>
               {label}
             </Text>
             <Button title={t('close')} onPress={close} />
@@ -66,20 +68,20 @@ export function SelectField({
               height: 48,
               borderRadius: 14,
               borderCurve: 'continuous',
-              backgroundColor: '#FFFFFF',
+              backgroundColor: c.card,
             }}
           >
-            <SymbolView name="magnifyingglass" tintColor="#A3A3A3" size={18} />
+            <SymbolView name="magnifyingglass" tintColor={c.faint} size={18} />
             <TextInput
               autoFocus
               autoCorrect={false}
               aria-label={searchPlaceholder}
               placeholder={searchPlaceholder}
-              placeholderTextColor="#A3A3A3"
+              placeholderTextColor={c.faint}
               value={query}
               onChangeText={setQuery}
               clearButtonMode="while-editing"
-              style={{ flex: 1, fontSize: 17, color: '#000000' }}
+              style={{ flex: 1, fontSize: 17, color: c.ink }}
             />
           </View>
           <FlatList
@@ -102,21 +104,21 @@ export function SelectField({
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   paddingHorizontal: 16,
-                  backgroundColor: '#FFFFFF',
+                  backgroundColor: c.card,
                   borderTopLeftRadius: index === 0 ? 14 : 0,
                   borderTopRightRadius: index === 0 ? 14 : 0,
                   borderBottomLeftRadius: index === shown.length - 1 ? 14 : 0,
                   borderBottomRightRadius: index === shown.length - 1 ? 14 : 0,
                   borderBottomWidth: index === shown.length - 1 ? 0 : 1,
-                  borderBottomColor: '#EDEDED',
+                  borderBottomColor: c.fill,
                 }}
               >
-                <Text style={{ fontSize: 17, color: '#000000' }}>{item.label}</Text>
-                {item.value === value ? <SymbolView name="checkmark" tintColor="#000000" size={18} /> : null}
+                <Text style={{ fontSize: 17 }}>{item.label}</Text>
+                {item.value === value ? <SymbolView name="checkmark" tintColor={c.ink} size={18} /> : null}
               </Pressable>
             )}
             ListEmptyComponent={
-              <Text style={{ textAlign: 'center', color: '#6B6B6B', paddingVertical: 24 }}>{t('pet.noResults')}</Text>
+              <Text style={{ textAlign: 'center', color: c.muted, paddingVertical: 24 }}>{t('pet.noResults')}</Text>
             }
           />
         </SafeAreaView>

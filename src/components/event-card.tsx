@@ -1,5 +1,7 @@
 import { Image } from 'expo-image';
+import { useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
+import Animated, { LinearTransition, SlideOutRight, ZoomIn } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 import { PetIcon } from '@/components/pet-icons';
@@ -9,6 +11,7 @@ import { useI18n } from '@/i18n';
 import { doneKey, toggleDone, useDoneEvents } from '@/lib/done-events';
 import { kindKey } from '@/lib/event-kinds';
 import { useSession, type EventKind, type PetEvent } from '@/providers/session';
+import { useColors } from '@/lib/theme';
 
 // Each kind has a strong colour (the divider and the icon) and a pale one behind the icon.
 export const KINDS: Record<EventKind, { color: string; pale: string; icon: string }> = {
@@ -29,11 +32,11 @@ export const KINDS: Record<EventKind, { color: string; pale: string; icon: strin
   other: { color: '#C084FC', pale: '#F0E0FB', icon: '' },
 };
 
-export function KindIcon({ kind }: { kind: EventKind }) {
+export function KindIcon({ kind, size = 20 }: { kind: EventKind; size?: number }) {
   const { color, icon } = KINDS[kind];
   if (!icon) {
     return (
-      <Svg width={20} height={20} viewBox="0 0 24 24" fill={color}>
+      <Svg width={size} height={size} viewBox="0 0 24 24" fill={color}>
         <Circle cx={5} cy={11} r={2.2} />
         <Circle cx={9.3} cy={6.5} r={2.2} />
         <Circle cx={14.7} cy={6.5} r={2.2} />
@@ -43,75 +46,107 @@ export function KindIcon({ kind }: { kind: EventKind }) {
     );
   }
   return (
-    <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
       <Path d={icon} />
     </Svg>
   );
 }
 
-/** Events as cards: a tap on a card opens the event, the circle marks it done. */
-export function EventCards({ events }: { events: PetEvent[] }) {
+// How long the tick stays on show before the event is saved as done (and may leave the list).
+const TICK_MS = 450;
+
+/** One event: a tap on the card opens it, the circle marks it done. */
+function EventRow({ event }: { event: PetEvent }) {
+  const c = useColors();
   const { t } = useI18n();
   const open = useEventActions();
   const done = useDoneEvents();
-  const pets = useSession().session?.pets ?? [];
+  const pet = useSession().session?.pets.find((item) => item.id === event.petId);
+  // Ticked on screen but not saved yet, so the tick can be seen before the card goes.
+  const [ticking, setTicking] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(null);
+  const saved = done.has(doneKey(event));
+  const checked = saved || ticking;
+  const time = event.time ? [event.time, event.endTime].filter(Boolean).join('-') : t('event.allDay');
+
+  const press = () => {
+    if (ticking) {
+      // A second tap before it is saved takes the tick back.
+      if (timer.current) clearTimeout(timer.current);
+      setTicking(false);
+    } else if (saved) {
+      toggleDone(event);
+    } else {
+      setTicking(true);
+      timer.current = setTimeout(() => {
+        toggleDone(event);
+        setTicking(false);
+      }, TICK_MS);
+    }
+  };
 
   return (
+    // The other cards glide into place; only a card that was just ticked slides away.
+    <Animated.View layout={LinearTransition.duration(250)} exiting={ticking ? SlideOutRight.duration(250) : undefined}>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => open(event)}
+        style={{ flexDirection: 'row', alignItems: 'center', gap: 16, padding: 16, borderRadius: 12, backgroundColor: c.card }}>
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityLabel={t('event.done')}
+          accessibilityState={{ checked }}
+          onPress={press}
+          hitSlop={12}
+          style={{
+            width: 24,
+            height: 24,
+            borderRadius: 12,
+            borderWidth: 1,
+            borderColor: checked ? c.ink : c.line,
+            backgroundColor: checked ? c.ink : 'transparent',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}>
+          {checked ? (
+            <Animated.View entering={ticking ? ZoomIn.springify() : undefined}>
+            <Svg width={14} height={14} viewBox="0 0 14 14" fill="none" stroke={c.onInk} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+              <Path d="m3 7.500 3 3 5-6" />
+            </Svg>
+            </Animated.View>
+          ) : null}
+        </Pressable>
+        <View style={{ width: 3, height: 36, borderRadius: 1.5, backgroundColor: KINDS[event.kind].color }} />
+        <View style={{ width: 36, height: 36, borderRadius: 18, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: c.fill }}>
+          {pet?.photo ? (
+            <Image source={{ uri: pet.photo }} style={{ width: 36, height: 36 }} contentFit="cover" />
+          ) : (
+            <PetIcon type={pet?.type ?? 'dog'} color={c.muted} />
+          )}
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text numberOfLines={1} style={{ fontSize: 16, fontWeight: '500' }}>
+            {t(kindKey(event.kind))}
+          </Text>
+          <Text numberOfLines={1} style={{ fontSize: 12, fontWeight: '400', color: c.ink, opacity: 0.5 }}>
+            {time}
+          </Text>
+        </View>
+        <View style={{ width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: c.dark ? `${KINDS[event.kind].color}33` : KINDS[event.kind].pale }}>
+          <KindIcon kind={event.kind} />
+        </View>
+      </Pressable>
+    </Animated.View>
+  );
+}
+
+/** Events as cards, one under another. */
+export function EventCards({ events }: { events: PetEvent[] }) {
+  return (
     <View style={{ gap: 4 }}>
-      {events.map((event) => {
-        const pet = pets.find((item) => item.id === event.petId);
-        const checked = done.has(doneKey(event));
-        const time = event.time ? [event.time, event.endTime].filter(Boolean).join('-') : t('event.allDay');
-        return (
-          <Pressable
-            key={event.id}
-            accessibilityRole="button"
-            onPress={() => open(event)}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 16, padding: 16, borderRadius: 12, backgroundColor: '#FFFFFF' }}>
-            <Pressable
-              accessibilityRole="checkbox"
-              accessibilityLabel={t('event.done')}
-              accessibilityState={{ checked }}
-              onPress={() => toggleDone(event)}
-              hitSlop={12}
-              style={{
-                width: 24,
-                height: 24,
-                borderRadius: 12,
-                borderWidth: 1,
-                borderColor: checked ? '#000000' : '#CCCCCC',
-                backgroundColor: checked ? '#000000' : 'transparent',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}>
-              {checked ? (
-                <Svg width={14} height={14} viewBox="0 0 14 14" fill="none" stroke="#FFFFFF" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-                  <Path d="m3 7.500 3 3 5-6" />
-                </Svg>
-              ) : null}
-            </Pressable>
-            <View style={{ width: 3, height: 36, borderRadius: 1.5, backgroundColor: KINDS[event.kind].color }} />
-            <View style={{ width: 36, height: 36, borderRadius: 18, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: '#EBEBEB' }}>
-              {pet?.photo ? (
-                <Image source={{ uri: pet.photo }} style={{ width: 36, height: 36 }} contentFit="cover" />
-              ) : (
-                <PetIcon type={pet?.type ?? 'dog'} color="#6B6B6B" />
-              )}
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text numberOfLines={1} style={{ fontSize: 16, fontWeight: '500', color: '#000000' }}>
-                {t(kindKey(event.kind))}
-              </Text>
-              <Text numberOfLines={1} style={{ fontSize: 12, fontWeight: '400', color: '#000000', opacity: 0.5 }}>
-                {time}
-              </Text>
-            </View>
-            <View style={{ width: 36, height: 36, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: KINDS[event.kind].pale }}>
-              <KindIcon kind={event.kind} />
-            </View>
-          </Pressable>
-        );
-      })}
+      {events.map((event) => (
+        <EventRow key={event.id} event={event} />
+      ))}
     </View>
   );
 }

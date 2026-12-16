@@ -14,6 +14,7 @@ import { useI18n } from '@/i18n';
 import { toIso } from '@/lib/dates';
 import { ensureReminderPermission } from '@/lib/reminders';
 import { useSession, type PetSex, type PetType } from '@/providers/session';
+import { useColors } from '@/lib/theme';
 
 const MAX_YEARS = 30;
 const EARLIEST_BIRTH = new Date(1990, 0, 1);
@@ -24,6 +25,7 @@ const digitsOnly = (text: string) => text.replace(/\D/g, '').slice(0, 2);
 
 /** Adding a pet: everything about it on one screen. Opened from home. */
 export default function AddPetScreen() {
+  const c = useColors();
   const { t, lang } = useI18n();
   const { savePet } = useSession();
   const router = useRouter();
@@ -119,7 +121,7 @@ export default function AddPetScreen() {
       </View>
 
       <View style={{ gap: 8 }}>
-        <Text style={{ fontSize: 13, color: '#6B6B6B' }}>{t('pet.sex')}</Text>
+        <Text style={{ fontSize: 13, color: c.muted }}>{t('pet.sex')}</Text>
         <View style={{ flexDirection: 'row', gap: 12 }}>
           {(['male', 'female'] as const).map((option) => (
             <ChoiceCard
@@ -210,7 +212,7 @@ export default function AddPetScreen() {
           }}
         >
           <Text style={{ fontSize: 16 }}>{t('pet.chip')}</Text>
-          <Switch accessibilityLabel={t('pet.chip')} value={chipped} onValueChange={setChipped} trackColor={{ true: '#000000' }} />
+          <Switch accessibilityLabel={t('pet.chip')} value={chipped} onValueChange={setChipped} trackColor={{ true: c.switchOn }} />
         </View>
       </Card>
 
@@ -225,7 +227,7 @@ export default function AddPetScreen() {
             onClear={() => setLastVaccineDate(null)}
           />
         </Card>
-        <Text style={{ fontSize: 13, color: '#6B6B6B', paddingHorizontal: 4 }}>{t('pet.lastVaccineHint')}</Text>
+        <Text style={{ fontSize: 13, color: c.muted, paddingHorizontal: 4 }}>{t('pet.lastVaccineHint')}</Text>
       </View>
 
       <View style={{ gap: 12 }}>

@@ -14,17 +14,22 @@ import { doneKey, useDoneEvents } from '@/lib/done-events';
 import { EVENT_KIND_ORDER, kindKey } from '@/lib/event-kinds';
 import { expandEvents } from '@/lib/repeat';
 import { useSession, type EventKind } from '@/providers/session';
+import { useColors } from '@/lib/theme';
 
 type CalendarFilter = 'all' | EventKind;
 
 const WEEKDAY_KEYS = ['cal.wd0', 'cal.wd1', 'cal.wd2', 'cal.wd3', 'cal.wd4', 'cal.wd5', 'cal.wd6'] as const;
 // "Other" goes last.
 const FILTERS: CalendarFilter[] = ['all', ...EVENT_KIND_ORDER.filter((kind) => kind !== 'other'), 'vaccine', 'other'];
-const sectionTitle = { fontSize: 24, fontWeight: '500', color: '#000000' } as const;
+const sectionTitle = { fontSize: 24, fontWeight: '500' } as const;
+// The side of a kind's square tile.
+const TILE = 64;
+
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** Calendar tab: a month calendar and the events of the chosen day. Events are added from the middle tab button. */
 export default function CalendarScreen() {
+  const c = useColors();
   const { session, events } = useSession();
   const pets = session?.pets ?? [];
   // One pet's events when its avatar is picked; everyone's otherwise. An only pet is always the picked one.
@@ -83,7 +88,8 @@ export default function CalendarScreen() {
   return (
     <Screen underMenu>
       {pets.length > 0 ? (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          {/* No gap: the room each avatar keeps for its ring leaves 4pt between the ring and the next one. */}
           {pets.map((pet) => {
             const active = pet.id === petId;
             return (
@@ -93,25 +99,50 @@ export default function CalendarScreen() {
                 accessibilityLabel={pet.name}
                 accessibilityState={{ selected: active }}
                 onPress={() => setPetId(active ? null : pet.id)}
-                style={{ width: 52, height: 52, borderRadius: 26, borderWidth: 2, borderColor: active ? '#000000' : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
-                <View style={{ width: 44, height: 44, borderRadius: 22, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF' }}>
+                style={{ width: 52, height: 52, borderRadius: 26, borderWidth: 2, borderColor: active ? c.ink : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ width: 44, height: 44, borderRadius: 22, overflow: 'hidden', alignItems: 'center', justifyContent: 'center', backgroundColor: c.card }}>
                   {pet.photo ? (
                     <Image source={{ uri: pet.photo }} style={{ width: 44, height: 44 }} contentFit="cover" />
                   ) : (
-                    <PetIcon type={pet.type} color="#6B6B6B" size={28} />
+                    <PetIcon type={pet.type} color={c.muted} size={28} />
                   )}
                 </View>
               </Pressable>
             );
           })}
-          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 8 }}>
-            <Text numberOfLines={1} style={{ flexShrink: 1, fontSize: 14, color: '#000000' }}>
+          <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 8, marginLeft: 8 }}>
+            <Text numberOfLines={1} style={{ flexShrink: 1, fontSize: 14 }}>
               {t('filter.showDone')}
             </Text>
-            <Switch accessibilityLabel={t('filter.showDone')} value={showDone} onValueChange={setShowDone} trackColor={{ true: '#000000' }} />
+            <Switch accessibilityLabel={t('filter.showDone')} value={showDone} onValueChange={setShowDone} trackColor={{ true: c.switchOn }} />
           </View>
         </View>
       ) : null}
+      {/* The kinds in one row from edge to edge: the tile cut off at the right shows there are more. */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20, flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: 20, gap: 4 }}>
+        {FILTERS.map((value) => {
+          const active = filter === value;
+          return (
+            <Pressable
+              key={value}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+              onPress={() => setFilter(value)}
+              style={{ width: TILE, height: TILE, borderRadius: 12, alignItems: 'center', justifyContent: 'center', gap: 4, backgroundColor: active ? c.ink : c.card }}>
+              {value === 'all' ? (
+                // Four tiles for "every kind"; the same size as the kind icons beside it.
+                <Svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke={active ? c.onInk : c.ink} strokeWidth={2} strokeLinejoin="round">
+                  <Path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
+                </Svg>
+              ) : (
+                <KindIcon kind={value} size={16} />
+              )}
+              <Text numberOfLines={1} style={{ fontSize: 10, fontWeight: '500', color: active ? c.onInk : c.ink }}>{value === 'all' ? t('calendar.filterAll') : t(kindKey(value))}</Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <Text accessibilityRole="header" style={[sectionTitle, { flex: 1 }]}>
           {monthTitle}
@@ -123,7 +154,7 @@ export default function CalendarScreen() {
       <View style={{ gap: 4 }}>
         <View style={{ flexDirection: 'row', paddingVertical: 4 }}>
           {WEEKDAY_KEYS.map((key) => (
-            <Text key={key} style={{ flex: 1, textAlign: 'center', fontSize: 10, fontWeight: '500', color: '#E5322D' }}>
+            <Text key={key} style={{ flex: 1, textAlign: 'center', fontSize: 10, fontWeight: '500', color: c.accent }}>
               {t(key).toUpperCase()}
             </Text>
           ))}
@@ -145,14 +176,13 @@ export default function CalendarScreen() {
                     borderRadius: 12,
                     alignItems: 'center',
                     justifyContent: 'center',
-                    gap: 3,
-                    backgroundColor: isSelected ? '#FDFFE3' : 'transparent',
+                    backgroundColor: isSelected ? c.highlight : 'transparent',
                   }}>
-                  <Text style={{ fontSize: 16, fontWeight: cell.iso === today ? '700' : '500', color: cell.iso === today ? '#E5322D' : '#000000' }}>
+                  <Text style={{ fontSize: 16, fontWeight: cell.iso === today ? '700' : '500', color: cell.iso === today ? c.accent : c.ink }}>
                     {cell.day}
                   </Text>
-                  {/* A dot in each kind's colour; the row keeps its height so numbers stay in line. */}
-                  <View style={{ flexDirection: 'row', gap: 2, height: 5 }}>
+                  {/* A dot in each kind's colour, laid over the bottom so the number stays in the middle. */}
+                  <View style={{ position: 'absolute', bottom: 6, flexDirection: 'row', gap: 2 }}>
                     {(marked.get(cell.iso) ?? []).slice(0, 3).map((kind) => (
                       <View key={kind} style={{ width: 5, height: 5, borderRadius: 2.5, backgroundColor: KINDS[kind].color }} />
                     ))}
@@ -164,24 +194,6 @@ export default function CalendarScreen() {
         ))}
       </View>
 
-      {/* The kinds scroll from edge to edge but start in line with the content. */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -20, flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: 20, gap: 4 }}>
-        {FILTERS.map((value) => {
-          const active = filter === value;
-          return (
-            <Pressable
-              key={value}
-              accessibilityRole="button"
-              accessibilityState={{ selected: active }}
-              onPress={() => setFilter(value)}
-              style={{ width: 72, height: 72, borderRadius: 12, alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: active ? '#000000' : '#FFFFFF' }}>
-              {value === 'all' ? null : <KindIcon kind={value} />}
-              <Text numberOfLines={1} style={{ fontSize: value === 'all' ? 16 : 11, fontWeight: '500', color: active ? '#FFFFFF' : '#000000' }}>{value === 'all' ? t('calendar.filterAll') : t(kindKey(value))}</Text>
-            </Pressable>
-          );
-        })}
-      </ScrollView>
-
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginTop: 4 }}>
         <Text accessibilityRole="header" style={[sectionTitle, { flex: 1 }]}>
           {dayTitle}
@@ -191,20 +203,21 @@ export default function CalendarScreen() {
           accessibilityLabel={t('tab.add')}
           onPress={() => addEvent(filter === 'all' ? { date: selected } : { date: selected, kind: filter })}
           hitSlop={8}
-          style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: '#000000' }}>
-          <Svg width={16} height={16} viewBox="0 0 16 16" stroke="#FFFFFF" strokeWidth={2} strokeLinecap="round">
+          style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: c.ink }}>
+          <Svg width={16} height={16} viewBox="0 0 16 16" stroke={c.onInk} strokeWidth={2} strokeLinecap="round">
             <Path d="M8 2v12M2 8h12" />
           </Svg>
         </Pressable>
       </View>
       {dayEvents.length > 0 ? (
-        <EventCards events={dayEvents} />
+        // A fresh list for another date or filter, so its cards appear in place instead of gliding there.
+        <EventCards key={`${selected}-${petId}-${filter}-${showDone}`} events={dayEvents} />
       ) : (
-        <View style={{ paddingVertical: 32, alignItems: 'center', gap: 12 }}>
+        <View style={{ flexGrow: 1, paddingVertical: 32, alignItems: 'center', justifyContent: 'center', gap: 12 }}>
           <Svg width={48} height={48} viewBox="0 0 24 24" fill="none" stroke="#9A9A9A" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
             <Path d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM3 10h18M8 3v4M16 3v4" />
           </Svg>
-          <Text style={{ color: '#6B6B6B' }}>{t('events.nothingPlanned')}</Text>
+          <Text style={{ color: c.muted }}>{t('events.nothingPlanned')}</Text>
         </View>
       )}
     </Screen>
@@ -212,14 +225,15 @@ export default function CalendarScreen() {
 }
 
 function RoundButton({ label, path, onPress }: { label: string; path: string; onPress: () => void }) {
+  const c = useColors();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
       hitSlop={4}
-      style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF' }}>
-      <Svg width={16} height={16} viewBox="0 0 16 16" fill="none" stroke="#000000" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+      style={{ width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: c.card }}>
+      <Svg width={16} height={16} viewBox="0 0 16 16" fill="none" stroke={c.ink} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
         <Path d={path} />
       </Svg>
     </Pressable>

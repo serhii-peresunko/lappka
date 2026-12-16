@@ -11,6 +11,7 @@ import { isoToInput } from '@/lib/dates';
 import { doneKey, toggleDone, useDoneEvents } from '@/lib/done-events';
 import { kindKey } from '@/lib/event-kinds';
 import { useSession, type PetEvent } from '@/providers/session';
+import { useColors } from '@/lib/theme';
 
 // No design here on purpose: system controls and only the layout needed to use them.
 
@@ -20,6 +21,8 @@ export function Screen({ children, underMenu, gap = 12 }: PropsWithChildren<{ un
     <SafeAreaView style={{ flex: 1 }} edges={underMenu ? ['top', 'left', 'right'] : ['left', 'right', 'bottom']}>
       <ScrollView
         contentContainerStyle={{
+          // Fills the screen when short, so an empty state can sit in the middle of what is left.
+          flexGrow: 1,
           padding: 20,
           gap,
           paddingBottom: underMenu ? TAB_BAR_SPACE + 20 : 20,
@@ -51,16 +54,17 @@ export function Field({
   trailing?: ReactNode;
   ref?: Ref<TextInputInstance>;
 }) {
+  const c = useColors();
   const [focused, setFocused] = useState(false);
   return (
     <View style={{ gap: 6 }}>
-      <Text style={{ fontSize: 13, color: '#6B6B6B' }}>{label}</Text>
+      <Text style={{ fontSize: 13, color: c.muted }}>{label}</Text>
       <View style={{ justifyContent: 'center' }}>
         <TextInput
           ref={ref}
           aria-label={label}
-          placeholderTextColor="#A3A3A3"
-          selectionColor="#000000"
+          placeholderTextColor={c.faint}
+          selectionColor={c.ink}
           style={[
             {
               minHeight: 52,
@@ -70,10 +74,10 @@ export function Field({
               borderRadius: 14,
               borderCurve: 'continuous',
               borderWidth: 1.5,
-              borderColor: error ? '#D92D20' : focused ? '#000000' : 'transparent',
-              backgroundColor: '#FFFFFF',
+              borderColor: error ? '#D92D20' : focused ? c.ink : 'transparent',
+              backgroundColor: c.card,
               fontSize: 17,
-              color: '#000000',
+              color: c.ink,
             },
             style,
           ]}
@@ -106,6 +110,7 @@ export function Chip({
   onPress: () => void;
   icon?: (color: string) => ReactNode;
 }) {
+  const c = useColors();
   return (
     <Pressable
       accessibilityRole="button"
@@ -119,11 +124,11 @@ export function Chip({
         gap: 8,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: selected ? '#000000' : '#FFFFFF',
+        backgroundColor: selected ? c.ink : c.card,
       }}
     >
-      {icon?.(selected ? '#FFFFFF' : '#000000')}
-      <Text style={{ fontSize: 16, color: selected ? '#FFFFFF' : '#000000' }}>{label}</Text>
+      {icon?.(selected ? c.onInk : c.ink)}
+      <Text style={{ fontSize: 16, color: selected ? c.onInk : c.ink }}>{label}</Text>
     </Pressable>
   );
 }
@@ -142,7 +147,8 @@ export function ChoiceCard({
   icon?: (color: string) => ReactNode;
   height?: number;
 }) {
-  const color = selected ? '#FFFFFF' : '#000000';
+  const c = useColors();
+  const color = selected ? c.onInk : c.ink;
   return (
     <Pressable
       accessibilityRole="button"
@@ -156,7 +162,7 @@ export function ChoiceCard({
         gap: 8,
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: selected ? '#000000' : '#FFFFFF',
+        backgroundColor: selected ? c.ink : c.card,
       }}
     >
       {icon?.(color)}
@@ -172,13 +178,14 @@ export function Chips({ children }: PropsWithChildren) {
 
 /** A white rounded block for a group of related controls. */
 export function Card({ children }: PropsWithChildren) {
+  const c = useColors();
   return (
     <View
       style={{
         padding: 16,
         borderRadius: 14,
         borderCurve: 'continuous',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: c.card,
       }}
     >
       {children}
@@ -200,6 +207,7 @@ export function PickerRow({
   onPress: () => void;
   error?: string;
 }) {
+  const c = useColors();
   return (
     <View style={{ gap: 6 }}>
       <Pressable
@@ -214,18 +222,18 @@ export function PickerRow({
           paddingHorizontal: 16,
           borderRadius: 14,
           borderCurve: 'continuous',
-          backgroundColor: '#FFFFFF',
+          backgroundColor: c.card,
           borderWidth: 1.5,
           borderColor: error ? '#D92D20' : 'transparent',
         }}
       >
         <View style={{ flex: 1 }}>
-          <Text style={{ fontSize: 13, color: '#6B6B6B' }}>{label}</Text>
-          <Text numberOfLines={1} style={{ fontSize: 17, color: value ? '#000000' : '#A3A3A3' }}>
+          <Text style={{ fontSize: 13, color: c.muted }}>{label}</Text>
+          <Text numberOfLines={1} style={{ fontSize: 17, color: value ? c.ink : c.faint }}>
             {value ?? placeholder}
           </Text>
         </View>
-        <SymbolView name="chevron.right" tintColor="#A3A3A3" size={16} />
+        <SymbolView name="chevron.right" tintColor={c.faint} size={16} />
       </Pressable>
       {error ? <Text style={{ fontSize: 13, color: '#D92D20' }}>{error}</Text> : null}
     </View>
@@ -234,6 +242,7 @@ export function PickerRow({
 
 /** A screen's big heading. */
 export function Title({ children }: { children: ReactNode }) {
+  const c = useColors();
   return (
     <Text
       accessibilityRole="header"
@@ -242,7 +251,7 @@ export function Title({ children }: { children: ReactNode }) {
         lineHeight: 38,
         fontWeight: '700',
         letterSpacing: -0.5,
-        color: '#000000',
+        color: c.ink,
         marginTop: 8,
         marginBottom: 8,
       }}
@@ -266,6 +275,7 @@ export function ActionButton({
   filled?: boolean;
   icon?: ReactNode;
 }) {
+  const c = useColors();
   return (
     <Pressable
       accessibilityRole="button"
@@ -281,13 +291,13 @@ export function ActionButton({
         alignItems: 'center',
         justifyContent: 'center',
         borderWidth: 1,
-        borderColor: '#000000',
-        backgroundColor: filled ? '#000000' : 'transparent',
+        borderColor: c.ink,
+        backgroundColor: filled ? c.ink : 'transparent',
         opacity: disabled ? 0.5 : 1,
       }}
     >
       {icon}
-      <Text style={{ fontSize: 17, color: filled ? '#FFFFFF' : '#000000' }}>{title}</Text>
+      <Text style={{ fontSize: 17, color: filled ? c.onInk : c.ink }}>{title}</Text>
     </Pressable>
   );
 }
